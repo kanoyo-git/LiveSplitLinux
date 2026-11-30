@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.ComparisonTime</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.ComparisonTime/src/LiveSplit.ComparisonTime/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.ComparisonTime/src/LiveSplit.ComparisonTime/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.ComparisonTime/src/LiveSplit.ComparisonTime/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.ComparisonTime/src/LiveSplit.ComparisonTime/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

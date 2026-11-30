@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/LiveSplit.Linux.Compat/LiveSplit.Linux.Compat.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Linux.Native/LiveSplit.Linux.Native.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Core.Linux/LiveSplit.Core.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.ScriptableAutoSplit/LiveSplit.ScriptableAutoSplit.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.SourceSplit.Linux/LiveSplit.SourceSplit.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.BunnySplit.Linux/LiveSplit.BunnySplit.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.AutoSplittingRuntime/LiveSplit.AutoSplittingRuntime.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.CurrentComparison/LiveSplit.CurrentComparison.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.Delta/LiveSplit.Delta.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.DetailedTimer/LiveSplit.DetailedTimer.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.PossibleTimeSave/LiveSplit.PossibleTimeSave.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.PreviousSegment/LiveSplit.PreviousSegment.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.RunPrediction/LiveSplit.RunPrediction.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.Splits/LiveSplit.Splits.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.Subsplits/LiveSplit.Subsplits.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.SumOfBest/LiveSplit.SumOfBest.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.Timer/LiveSplit.Timer.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.Title/LiveSplit.Title.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.TotalPlaytime/LiveSplit.TotalPlaytime.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.WorldRecord/LiveSplit.WorldRecord.Linux.csproj" />
+    <!-- Every built component: AllBuiltOfficialComponents_LoadAndInstantiateCleanly loads them all from this configuration's Components folder. -->
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.BlankSpace/LiveSplit.BlankSpace.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.ComparisonTime/LiveSplit.ComparisonTime.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.Counter/LiveSplit.Counter.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.Graph/LiveSplit.Graph.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.HotkeyIndicator/LiveSplit.HotkeyIndicator.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.Text/LiveSplit.Text.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.TheRun/LiveSplit.TheRun.Linux.csproj" />
+  </ItemGroup>
+
+  <!-- Include upstream LiveSplit.Tests directly (excluding network-only AutoSplitterXML and ManualGameTime) -->
+  <ItemGroup>
+    <Compile Include="$(UpstreamTestPath)LiveSplit.Tests/**/*.cs"
+             Exclude="$(UpstreamTestPath)LiveSplit.Tests/obj/**;
+                      $(UpstreamTestPath)LiveSplit.Tests/bin/**;
+                      $(UpstreamTestPath)LiveSplit.Tests/AutoSplitterTests/AutoSplitterXML.cs;
+                      $(UpstreamTestPath)LiveSplit.Tests/UI/LayoutSerializationFontOverridesMust.cs" />
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+  </ItemGroup>
+
+</Project>

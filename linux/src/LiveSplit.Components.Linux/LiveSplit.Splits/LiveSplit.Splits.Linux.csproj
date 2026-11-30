@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.Splits</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.Splits/src/LiveSplit.Splits/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.Splits/src/LiveSplit.Splits/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.Splits/src/LiveSplit.Splits/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.Splits/src/LiveSplit.Splits/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

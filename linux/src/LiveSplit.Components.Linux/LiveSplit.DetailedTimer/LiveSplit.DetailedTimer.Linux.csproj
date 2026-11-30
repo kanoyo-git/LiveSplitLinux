@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.DetailedTimer</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Timer/LiveSplit.Timer.Linux.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.DetailedTimer/src/LiveSplit.DetailedTimer/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.DetailedTimer/src/LiveSplit.DetailedTimer/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.DetailedTimer/src/LiveSplit.DetailedTimer/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.DetailedTimer/src/LiveSplit.DetailedTimer/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

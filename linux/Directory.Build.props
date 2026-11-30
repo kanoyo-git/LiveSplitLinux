@@ -1,0 +1,29 @@
+<Project>
+
+  <PropertyGroup>
+    <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../'))</RepoRoot>
+    <UpstreamSrcPath>$(RepoRoot)src/</UpstreamSrcPath>
+    <UpstreamLibPath>$(RepoRoot)lib/</UpstreamLibPath>
+    <UpstreamComponentsPath>$(RepoRoot)components/</UpstreamComponentsPath>
+    <UpstreamResourcesPath>$(RepoRoot)res/</UpstreamResourcesPath>
+    <UpstreamTestPath>$(RepoRoot)test/</UpstreamTestPath>
+
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <LinuxRoot>$(MSBuildThisFileDirectory)</LinuxRoot>
+    <LinuxSrcPath>$(LinuxRoot)src/</LinuxSrcPath>
+    <LinuxComponentsPath>$(LinuxSrcPath)LiveSplit.Components.Linux/</LinuxComponentsPath>
+    <LinuxNativePath>$(LinuxRoot)native/</LinuxNativePath>
+    <LinuxArtifactsPath>$(LinuxRoot)artifacts/</LinuxArtifactsPath>
+    <LinuxBuildPath>$(LinuxArtifactsPath)build/$(Configuration.ToLowerInvariant())/</LinuxBuildPath>
+
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);LINUX;NETCOREAPP</DefineConstants>
+    <NoWarn>$(NoWarn);CA1416;SYSLIB0011;SYSLIB0014;CS0618;CS8632;CS0168;CS0219;CS0414;CS0649;CS0169</NoWarn>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+</Project>

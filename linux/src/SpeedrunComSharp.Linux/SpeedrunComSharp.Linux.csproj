@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>SpeedrunComSharp</AssemblyName>
+    <RootNamespace>SpeedrunComSharp</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Linux.Compat/LiveSplit.Linux.Compat.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamLibPath)SpeedrunComSharp/src/SpeedrunComSharp/**/*.cs"
+             Exclude="$(UpstreamLibPath)SpeedrunComSharp/src/SpeedrunComSharp/obj/**;$(UpstreamLibPath)SpeedrunComSharp/src/SpeedrunComSharp/bin/**" />
+  </ItemGroup>
+
+</Project>

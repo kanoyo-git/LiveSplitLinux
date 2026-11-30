@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.Timer</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.Timer/src/LiveSplit.Timer/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.Timer/src/LiveSplit.Timer/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.Timer/src/LiveSplit.Timer/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.Timer/src/LiveSplit.Timer/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.Counter</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.Counter/src/LiveSplit.Counter/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.Counter/src/LiveSplit.Counter/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.Counter/src/LiveSplit.Counter/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.Counter/src/LiveSplit.Counter/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

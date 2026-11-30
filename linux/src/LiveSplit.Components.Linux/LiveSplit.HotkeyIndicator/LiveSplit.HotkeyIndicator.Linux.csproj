@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.HotkeyIndicator</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.HotkeyIndicator/src/LiveSplit.HotkeyIndicator/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.HotkeyIndicator/src/LiveSplit.HotkeyIndicator/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.HotkeyIndicator/src/LiveSplit.HotkeyIndicator/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.HotkeyIndicator/src/LiveSplit.HotkeyIndicator/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

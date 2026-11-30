@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.SourceSplit.Linux</AssemblyName>
+    <RootNamespace>LiveSplit.SourceSplit.Linux</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LiveSplit.Linux.Tests" />
+  </ItemGroup>
+
+</Project>

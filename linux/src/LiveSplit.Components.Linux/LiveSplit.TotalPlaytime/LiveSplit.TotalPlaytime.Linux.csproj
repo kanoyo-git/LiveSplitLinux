@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.TotalPlaytime</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.TotalPlaytime/src/LiveSplit.TotalPlaytime/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.TotalPlaytime/src/LiveSplit.TotalPlaytime/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.TotalPlaytime/src/LiveSplit.TotalPlaytime/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.TotalPlaytime/src/LiveSplit.TotalPlaytime/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

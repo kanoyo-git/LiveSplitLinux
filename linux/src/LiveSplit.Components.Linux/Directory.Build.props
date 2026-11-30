@@ -1,0 +1,22 @@
+<Project>
+
+  <Import Project="../../Directory.Build.props" />
+
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <OutputPath>$(LinuxBuildPath)Components/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>LiveSplit</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../LiveSplit.Linux.Compat/LiveSplit.Linux.Compat.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="../../LiveSplit.Linux.Native/LiveSplit.Linux.Native.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="../../LiveSplit.Core.Linux/LiveSplit.Core.Linux.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="../../UpdateManager.Linux/UpdateManager.Linux.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="../../SpeedrunComSharp.Linux/SpeedrunComSharp.Linux.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>

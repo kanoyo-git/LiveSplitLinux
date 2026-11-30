@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.Core</AssemblyName>
+    <RootNamespace>LiveSplit</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Linux.Compat/LiveSplit.Linux.Compat.csproj" />
+    <ProjectReference Include="../LiveSplit.Linux.Native/LiveSplit.Linux.Native.csproj" />
+    <ProjectReference Include="../SpeedrunComSharp.Linux/SpeedrunComSharp.Linux.csproj" />
+    <ProjectReference Include="../UpdateManager.Linux/UpdateManager.Linux.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Codaxy.Xlio" Version="1.0.0" />
+    <PackageReference Include="IrcDotNet" Version="0.7.0" />
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
+    <PackageReference Include="WebSocketSharp-netstandard" Version="1.0.1" />
+  </ItemGroup>
+
+  <!-- Compile upstream LiveSplit.Core directly with ZERO edits to upstream files,
+       excluding only the Windows-specific platform files replaced below. -->
+  <ItemGroup>
+    <Compile Include="$(UpstreamSrcPath)LiveSplit.Core/**/*.cs"
+             Exclude="$(UpstreamSrcPath)LiveSplit.Core/obj/**;
+                      $(UpstreamSrcPath)LiveSplit.Core/bin/**;
+                      $(UpstreamSrcPath)LiveSplit.Core/ComponentUtil/WinAPI.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/ComponentUtil/ProcessExtensions.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/LiveSplitCoreFactory.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Model/AutoSplitter.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Model/AutoSplitterFactory.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Model/Input/CompositeHook.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Model/Input/GamepadHook.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Model/Input/HotkeyHook.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Model/Input/KeyboardHook.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Model/Input/LowLevelKeyboardHook.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Options/FiletypeRegistryHelper.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Options/Log.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Resources/Resources.Designer.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Server/CommandServer.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Server/Connection.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/UI/Components/ComponentManager.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/UI/SettingsHelper.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Model/RunSavers/XMLRunSaver.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Updates/GitInfo.Designer.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Updates/ScrollableMessageBox.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Updates/ScrollableMessageBox.Designer.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Web/CredentialManager.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Web/Share/ShareSettings.Designer.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Web/Share/TwitchGameResolveDialog.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/Web/Share/TwitchGameResolveDialog.Designer.cs" />
+    <Compile Include="Platform/**/*.cs" />
+  </ItemGroup>
+
+  <!-- Copy native liblivesplit_core.so next to output -->
+  <ItemGroup Condition="Exists('$(LinuxNativePath)linux-x64/liblivesplit_core.so')">
+    <Content Include="$(LinuxNativePath)linux-x64/liblivesplit_core.so"
+             Link="liblivesplit_core.so"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Copy upstream + Linux localization files (en-US, zh-CN, ru-RU) -->
+  <ItemGroup>
+    <Content Include="$(UpstreamSrcPath)LiveSplit.Core/Localization/Locales/*.json">
+      <Link>Localization/%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Localization/%(Filename)%(Extension)</TargetPath>
+    </Content>
+    <Content Include="$(LinuxRoot)resources/Localization/*.json">
+      <Link>Localization/%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Localization/%(Filename)%(Extension)</TargetPath>
+    </Content>
+  </ItemGroup>
+
+</Project>

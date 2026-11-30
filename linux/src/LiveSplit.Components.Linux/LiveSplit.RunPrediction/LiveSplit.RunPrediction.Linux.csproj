@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.RunPrediction</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.RunPrediction/src/LiveSplit.RunPrediction/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.RunPrediction/src/LiveSplit.RunPrediction/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.RunPrediction/src/LiveSplit.RunPrediction/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.RunPrediction/src/LiveSplit.RunPrediction/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

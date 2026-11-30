@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.CurrentComparison</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.CurrentComparison/src/LiveSplit.CurrentComparison/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.CurrentComparison/src/LiveSplit.CurrentComparison/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.CurrentComparison/src/LiveSplit.CurrentComparison/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.CurrentComparison/src/LiveSplit.CurrentComparison/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

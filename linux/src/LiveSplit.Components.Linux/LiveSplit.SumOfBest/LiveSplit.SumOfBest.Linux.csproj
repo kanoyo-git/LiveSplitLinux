@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.SumOfBest</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.SumOfBest/src/LiveSplit.SumOfBest/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.SumOfBest/src/LiveSplit.SumOfBest/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.SumOfBest/src/LiveSplit.SumOfBest/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.SumOfBest/src/LiveSplit.SumOfBest/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

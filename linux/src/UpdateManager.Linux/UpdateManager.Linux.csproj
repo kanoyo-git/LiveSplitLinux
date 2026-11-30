@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>UpdateManager</AssemblyName>
+    <RootNamespace>UpdateManager</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Linux.Compat/LiveSplit.Linux.Compat.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamSrcPath)UpdateManager/ChangeStatus.cs" />
+    <Compile Include="$(UpstreamSrcPath)UpdateManager/FileChange.cs" />
+    <Compile Include="$(UpstreamSrcPath)UpdateManager/IUpdateable.cs" />
+    <Compile Include="$(UpstreamSrcPath)UpdateManager/Update.cs" />
+    <Compile Include="$(UpstreamSrcPath)UpdateManager/Updateable.cs" />
+    <Compile Include="$(UpstreamSrcPath)UpdateManager/UpdateManagerUpdateable.cs" />
+    <Compile Include="$(UpstreamSrcPath)UpdateManager/Updater.cs" />
+  </ItemGroup>
+
+</Project>

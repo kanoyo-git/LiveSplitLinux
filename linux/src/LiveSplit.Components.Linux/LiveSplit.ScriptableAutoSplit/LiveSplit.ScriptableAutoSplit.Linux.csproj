@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.ScriptableAutoSplit</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Irony" Version="1.5.3" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />
+    <PackageReference Include="System.CodeDom" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.ScriptableAutoSplit/src/LiveSplit.ScriptableAutoSplit/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.ScriptableAutoSplit/src/LiveSplit.ScriptableAutoSplit/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.ScriptableAutoSplit/src/LiveSplit.ScriptableAutoSplit/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.ScriptableAutoSplit/src/LiveSplit.ScriptableAutoSplit/ASL/ASLMethod.cs;
+                      $(UpstreamComponentsPath)LiveSplit.ScriptableAutoSplit/src/LiveSplit.ScriptableAutoSplit/ASL/ASLScript.cs" />
+    <Compile Include="Platform/**/*.cs" />
+  </ItemGroup>
+
+</Project>

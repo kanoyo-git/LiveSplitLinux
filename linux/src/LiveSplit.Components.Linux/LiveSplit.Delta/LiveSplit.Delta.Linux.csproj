@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.Delta</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.Delta/src/LiveSplit.Delta/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.Delta/src/LiveSplit.Delta/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.Delta/src/LiveSplit.Delta/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.Delta/src/LiveSplit.Delta/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

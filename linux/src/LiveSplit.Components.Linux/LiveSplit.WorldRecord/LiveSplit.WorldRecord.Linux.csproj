@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.WorldRecord</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.WorldRecord/src/LiveSplit.WorldRecord/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.WorldRecord/src/LiveSplit.WorldRecord/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.WorldRecord/src/LiveSplit.WorldRecord/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.WorldRecord/src/LiveSplit.WorldRecord/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

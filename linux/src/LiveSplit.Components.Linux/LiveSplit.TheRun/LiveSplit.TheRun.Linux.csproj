@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.TheRun</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.TheRun/src/LiveSplit.TheRun/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.TheRun/src/LiveSplit.TheRun/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.TheRun/src/LiveSplit.TheRun/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.TheRun/src/LiveSplit.TheRun/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

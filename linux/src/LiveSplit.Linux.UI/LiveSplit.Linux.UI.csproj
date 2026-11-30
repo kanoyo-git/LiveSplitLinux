@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>LiveSplit</AssemblyName>
+    <RootNamespace>LiveSplit.Linux.UI</RootNamespace>
+    <OutputPath>$(LinuxBuildPath)</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Skia" Version="11.3.23" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../LiveSplit.Linux.Compat/LiveSplit.Linux.Compat.csproj" />
+    <ProjectReference Include="../LiveSplit.Linux.Native/LiveSplit.Linux.Native.csproj" />
+    <ProjectReference Include="../SpeedrunComSharp.Linux/SpeedrunComSharp.Linux.csproj" />
+    <ProjectReference Include="../UpdateManager.Linux/UpdateManager.Linux.csproj" />
+    <ProjectReference Include="../LiveSplit.Core.Linux/LiveSplit.Core.Linux.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(UpstreamSrcPath)LiveSplit.View/Resources/Icon.png')">
+    <Content Include="$(UpstreamSrcPath)LiveSplit.View/Resources/Icon.png"
+             Link="Resources/Icon.png"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(UpstreamSrcPath)LiveSplit.View/Resources/DefaultLayout.lsl')">
+    <Content Include="$(UpstreamSrcPath)LiveSplit.View/Resources/DefaultLayout.lsl"
+             Link="Resources/DefaultLayout.lsl"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(UpstreamSrcPath)LiveSplit/Licenses.txt')">
+    <Content Include="$(UpstreamSrcPath)LiveSplit/Licenses.txt"
+             Link="Licenses.txt"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

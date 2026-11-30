@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.BlankSpace</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.BlankSpace/src/LiveSplit.BlankSpace/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.BlankSpace/src/LiveSplit.BlankSpace/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.BlankSpace/src/LiveSplit.BlankSpace/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.BlankSpace/src/LiveSplit.BlankSpace/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

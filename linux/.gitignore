@@ -1,0 +1,6 @@
+artifacts/
+native/
+**/bin/
+**/obj/
+# LiveSplit's speedrun.com game list cache, written where LiveSplit runs (CompositeGameList.cs)
+speedruncom_game_names.json

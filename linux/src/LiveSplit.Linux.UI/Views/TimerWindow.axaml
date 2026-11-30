@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:LiveSplit.Linux.UI.Controls"
+        x:Class="LiveSplit.Linux.UI.Views.TimerWindow"
+        Title="LiveSplit"
+        Width="290"
+        Height="520"
+        MinWidth="160"
+        MinHeight="40"
+        CanResize="True"
+        Background="#FF0F0F0F"
+        SystemDecorations="None"
+        DragDrop.AllowDrop="True">
+
+  <Border BorderBrush="#2E2E36" BorderThickness="1" Background="#FF0F0F0F">
+    <Grid x:Name="RootGrid">
+      <controls:LiveSplitCanvas x:Name="RenderCanvas" />
+    </Grid>
+  </Border>
+</Window>

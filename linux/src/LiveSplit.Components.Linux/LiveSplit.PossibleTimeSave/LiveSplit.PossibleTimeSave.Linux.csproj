@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.PossibleTimeSave</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.PossibleTimeSave/src/LiveSplit.PossibleTimeSave/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.PossibleTimeSave/src/LiveSplit.PossibleTimeSave/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.PossibleTimeSave/src/LiveSplit.PossibleTimeSave/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.PossibleTimeSave/src/LiveSplit.PossibleTimeSave/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

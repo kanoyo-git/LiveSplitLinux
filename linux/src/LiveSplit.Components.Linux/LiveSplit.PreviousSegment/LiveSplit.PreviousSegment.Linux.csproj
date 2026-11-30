@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.PreviousSegment</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.PreviousSegment/src/LiveSplit.PreviousSegment/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.PreviousSegment/src/LiveSplit.PreviousSegment/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.PreviousSegment/src/LiveSplit.PreviousSegment/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.PreviousSegment/src/LiveSplit.PreviousSegment/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

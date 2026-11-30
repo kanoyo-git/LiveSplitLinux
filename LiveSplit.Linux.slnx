@@ -1,0 +1,39 @@
+<Solution>
+  <Folder Name="/linux-core/">
+    <Project Path="linux/src/LiveSplit.Linux.Compat/LiveSplit.Linux.Compat.csproj" />
+    <Project Path="linux/src/LiveSplit.Linux.Native/LiveSplit.Linux.Native.csproj" />
+    <Project Path="linux/src/SpeedrunComSharp.Linux/SpeedrunComSharp.Linux.csproj" />
+    <Project Path="linux/src/UpdateManager.Linux/UpdateManager.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Core.Linux/LiveSplit.Core.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Linux.UI/LiveSplit.Linux.UI.csproj" />
+  </Folder>
+  <Folder Name="/linux-components/">
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.AutoSplittingRuntime/LiveSplit.AutoSplittingRuntime.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.BlankSpace/LiveSplit.BlankSpace.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.BunnySplit.Linux/LiveSplit.BunnySplit.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.ComparisonTime/LiveSplit.ComparisonTime.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.Counter/LiveSplit.Counter.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.CurrentComparison/LiveSplit.CurrentComparison.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.Delta/LiveSplit.Delta.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.DetailedTimer/LiveSplit.DetailedTimer.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.Graph/LiveSplit.Graph.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.HotkeyIndicator/LiveSplit.HotkeyIndicator.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.PossibleTimeSave/LiveSplit.PossibleTimeSave.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.PreviousSegment/LiveSplit.PreviousSegment.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.RunPrediction/LiveSplit.RunPrediction.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.ScriptableAutoSplit/LiveSplit.ScriptableAutoSplit.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.SourceSplit.Linux/LiveSplit.SourceSplit.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.Splits/LiveSplit.Splits.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.Subsplits/LiveSplit.Subsplits.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.SumOfBest/LiveSplit.SumOfBest.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.Text/LiveSplit.Text.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.TheRun/LiveSplit.TheRun.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.Timer/LiveSplit.Timer.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.Title/LiveSplit.Title.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.TotalPlaytime/LiveSplit.TotalPlaytime.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.WorldRecord/LiveSplit.WorldRecord.Linux.csproj" />
+  </Folder>
+  <Folder Name="/linux-test/">
+    <Project Path="linux/test/LiveSplit.Linux.Tests/LiveSplit.Linux.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.Graph</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.Graph/src/LiveSplit.Graph/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.Graph/src/LiveSplit.Graph/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.Graph/src/LiveSplit.Graph/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.Graph/src/LiveSplit.Graph/Properties/Resources.Designer.cs" />
+  </ItemGroup>
+
+</Project>

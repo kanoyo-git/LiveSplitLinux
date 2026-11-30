@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.AutoSplittingRuntime</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.AutoSplittingRuntime/src/LiveSplit.AutoSplittingRuntime/**/*.cs"
+             Exclude="$(UpstreamComponentsPath)LiveSplit.AutoSplittingRuntime/src/LiveSplit.AutoSplittingRuntime/obj/**;
+                      $(UpstreamComponentsPath)LiveSplit.AutoSplittingRuntime/src/LiveSplit.AutoSplittingRuntime/bin/**;
+                      $(UpstreamComponentsPath)LiveSplit.AutoSplittingRuntime/src/LiveSplit.AutoSplittingRuntime/ASRLoader.cs" />
+    <Compile Include="Platform/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(LinuxNativePath)linux-x64/libasr_capi.so')">
+    <Content Include="$(LinuxNativePath)linux-x64/libasr_capi.so"
+             Link="libasr_capi.so"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
