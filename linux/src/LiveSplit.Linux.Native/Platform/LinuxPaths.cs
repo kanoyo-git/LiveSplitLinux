@@ -7,10 +7,22 @@ namespace LiveSplit.Linux.Native.Platform;
 
 public static class LinuxPaths
 {
+    /// <summary>
+    /// The folder of settings.cfg. LIVESPLIT_CONFIG_DIR, when set, keeps the settings in a folder of their own: HLSR
+    /// starts LiveSplit with its tool folder there, so settings.cfg sits beside the splits as with Windows LiveSplit
+    /// (and is the same file LiveSplit.exe under Proton used). Otherwise $XDG_CONFIG_HOME/LiveSplit.
+    /// </summary>
     public static string ConfigDir
     {
         get
         {
+            string own = Environment.GetEnvironmentVariable("LIVESPLIT_CONFIG_DIR");
+            if (!string.IsNullOrWhiteSpace(own))
+            {
+                Directory.CreateDirectory(own);
+                return Path.GetFullPath(own);
+            }
+
             string xdg = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
             string baseDir = !string.IsNullOrEmpty(xdg)
                 ? xdg
@@ -50,6 +62,30 @@ public static class LinuxPaths
     }
 
     public static string SettingsFilePath => Path.Combine(ConfigDir, "settings.cfg");
+
+    /// <summary>
+    /// A path as Windows LiveSplit (also under Wine) writes it, as a Linux path: "splits\maps\maps.lss" (relative,
+    /// with backslashes) and "Z:\home\me\x.lss" (Wine's drive for /). A path that exists as it is, or has neither,
+    /// comes back unchanged.
+    /// </summary>
+    public static string FromWindowsPath(string path)
+    {
+        if (string.IsNullOrEmpty(path) || path.IndexOf('\\') < 0 && !(path.Length >= 2 && path[1] == ':'))
+            return path;
+        if (File.Exists(path) || Directory.Exists(path))
+            return path;
+        string unix = path.Replace('\\', '/');
+        if (unix.Length >= 2 && unix[1] == ':' && char.IsLetter(unix[0]))
+        {
+            // Wine maps Z: to /; other drives live in the prefix and are not reachable from here.
+            if (char.ToUpperInvariant(unix[0]) != 'Z')
+                return path;
+            unix = unix.Substring(2);
+            if (!unix.StartsWith('/'))
+                unix = "/" + unix;
+        }
+        return unix;
+    }
     public static string LogFilePath => Path.Combine(DataDir, "livesplit.log");
     public static string CredentialsFilePath => Path.Combine(ConfigDir, "credentials.json");
 }

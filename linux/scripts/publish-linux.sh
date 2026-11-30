@@ -42,10 +42,17 @@ find "$APP" -maxdepth 1 -name '*.pdb' -delete
 
 cp "$ROOT_DIR/LICENSE" "$APP/LICENSE"
 
-# 4. The archive.
+# 4. The archives: .tar.gz for people (a LiveSplit folder inside), .7z for HLSR's tool installer (the files at its
+#    top level, as HLSR's LiveSplit archive has them; HLSR unpacks with 7za).
 TARBALL="$OUT/LiveSplit_${VERSION}_${RID}.tar.gz"
 tar -C "$OUT" -czf "$TARBALL" LiveSplit
+SEVENZIP="$OUT/LiveSplit_${VERSION}_${RID}.7z"
+SEVENZ_BIN="$(command -v 7z || command -v 7za || true)"
+if [ -n "$SEVENZ_BIN" ]; then
+    (cd "$APP" && "$SEVENZ_BIN" a -t7z -mx=9 -bd -bso0 "$SEVENZIP" .)
+fi
 echo ""
 echo "==> Release ready:"
 echo "    Folder:  $APP  (start: $APP/LiveSplit)"
 echo "    Archive: $TARBALL ($(du -h "$TARBALL" | cut -f1))"
+[ -f "$SEVENZIP" ] && echo "    For HLSR: $SEVENZIP ($(du -h "$SEVENZIP" | cut -f1))" || echo "    (no 7z/7za: the .7z for HLSR was not made)"

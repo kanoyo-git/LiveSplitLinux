@@ -271,7 +271,9 @@ public sealed class LiveSplitAppController : IDisposable
             try
             {
                 using var fs = File.OpenRead(path);
-                return new XMLSettingsFactory(fs).Create();
+                ISettings settings = new XMLSettingsFactory(fs).Create();
+                NormalizeRecentPaths(settings);
+                return settings;
             }
             catch (Exception ex)
             {
@@ -279,6 +281,36 @@ public sealed class LiveSplitAppController : IDisposable
             }
         }
         return new StandardSettingsFactory().Create();
+    }
+
+    /// <summary>
+    /// Recent splits and layouts as Linux paths: settings.cfg may come from LiveSplit.exe under Wine (HLSR's folder,
+    /// LIVESPLIT_CONFIG_DIR), which writes "splits\\maps\\maps.lss". Kept as one entry per file - the same file opened
+    /// again would otherwise be listed twice, once in each spelling.
+    /// </summary>
+    private static void NormalizeRecentPaths(ISettings settings)
+    {
+        for (int i = 0; i < settings.RecentSplits.Count; i++)
+        {
+            RecentSplitsFile entry = settings.RecentSplits[i];
+            entry.Path = LinuxPaths.FromWindowsPath(entry.Path);
+            settings.RecentSplits[i] = entry;
+        }
+        // The newest entry is the last one: an older entry of the same file goes.
+        for (int i = settings.RecentSplits.Count - 2; i >= 0; i--)
+        {
+            string p = settings.RecentSplits[i].Path;
+            if (settings.RecentSplits.Skip(i + 1).Any(r => r.Path == p))
+                settings.RecentSplits.RemoveAt(i);
+        }
+        for (int i = 0; i < settings.RecentLayouts.Count; i++)
+            settings.RecentLayouts[i] = LinuxPaths.FromWindowsPath(settings.RecentLayouts[i]);
+        for (int i = settings.RecentLayouts.Count - 2; i >= 0; i--)
+        {
+            string p = settings.RecentLayouts[i];
+            if (settings.RecentLayouts.Skip(i + 1).Contains(p))
+                settings.RecentLayouts.RemoveAt(i);
+        }
     }
 
     public void SaveSettings()
@@ -344,10 +376,10 @@ public sealed class LiveSplitAppController : IDisposable
 
     private IRun LoadInitialRun(string splitsPath, ISettings settings)
     {
-        string target = splitsPath;
+        string target = LinuxPaths.FromWindowsPath(splitsPath);
         if (string.IsNullOrEmpty(target) && settings.RecentSplits.Count > 0)
         {
-            string last = settings.RecentSplits[^1].Path;
+            string last = LinuxPaths.FromWindowsPath(settings.RecentSplits[^1].Path);
             if (!string.IsNullOrEmpty(last) && File.Exists(last))
                 target = last;
         }
@@ -383,10 +415,10 @@ public sealed class LiveSplitAppController : IDisposable
 
     private ILayout LoadInitialLayout(string layoutPath, ISettings settings, LiveSplitState state)
     {
-        string target = layoutPath;
+        string target = LinuxPaths.FromWindowsPath(layoutPath);
         if (string.IsNullOrEmpty(target) && settings.RecentLayouts.Count > 0)
         {
-            string last = settings.RecentLayouts[^1];
+            string last = LinuxPaths.FromWindowsPath(settings.RecentLayouts[^1]);
             if (!string.IsNullOrEmpty(last) && File.Exists(last))
                 target = last;
         }
@@ -720,6 +752,7 @@ public sealed class LiveSplitAppController : IDisposable
 
     public bool OpenRunFromFile(string path)
     {
+        path = LinuxPaths.FromWindowsPath(path);   // recent entries written by LiveSplit.exe under Wine
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return false;
         if (!ConfirmSaveSplitsIfChanged()) return false;
         try
@@ -1058,6 +1091,7 @@ public sealed class LiveSplitAppController : IDisposable
 
     public bool OpenLayoutFromFile(string path)
     {
+        path = LinuxPaths.FromWindowsPath(path);   // recent entries written by LiveSplit.exe under Wine
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return false;
         try
         {
