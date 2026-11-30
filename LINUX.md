@@ -41,7 +41,15 @@
 
 # 3. Запуск всех тестов (апстрим + Linux/Proton/ASL/ASR/Skia)
 dotnet test linux/test/LiveSplit.Linux.Tests/LiveSplit.Linux.Tests.csproj
+
+# 4. Релиз, как zip оригинала: один исполняемый LiveSplit (self-contained single-file, .NET внутри)
+#    рядом с Components/, и архив linux/artifacts/release/LiveSplit_<версия>_linux-x64.tar.gz
+./linux/scripts/publish-linux.sh <версия>
 ```
+
+В single-file-сборке у сборок нет файлов на диске, поэтому ASL-скрипты компилируются по reference-сборкам .NET из
+`Components/asl-ref` (их кладёт туда сборка компонента), а сборки самого LiveSplit берутся из памяти
+(`Assembly.TryGetRawMetadata`).
 
 ---
 

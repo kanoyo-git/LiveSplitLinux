@@ -945,7 +945,9 @@ public class CommandServer
             }
             case "getlivesplitpath":
             {
-                response = Assembly.GetEntryAssembly().Location.ToString();
+                // The single-file release has no entry assembly file: the executable itself.
+                string entry = Assembly.GetEntryAssembly()?.Location;
+                response = !string.IsNullOrEmpty(entry) ? entry : Environment.ProcessPath;
                 break;
             }
             case "getservertype":

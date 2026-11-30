@@ -74,8 +74,12 @@ public sealed class LayoutEditorWindow : Window
         var bottomLeft = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
         bottomLeft.Children.Add(layoutSettingsBtn);
         bottomLeft.Children.Add(setSizeBtn);
-        bottomLeft.Children.Add(rdoHorizontal);
-        bottomLeft.Children.Add(rdoVertical);
+
+        // The orientation on a row of its own: beside the buttons it ran into OK at the default width (and more
+        // so with longer translations).
+        var orientationRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Margin = new Thickness(48, 8, 0, 0) };
+        orientationRow.Children.Add(rdoHorizontal);
+        orientationRow.Children.Add(rdoVertical);
 
         var bottomRight = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
         bottomRight.Children.Add(okBtn);
@@ -96,9 +100,11 @@ public sealed class LayoutEditorWindow : Window
 
         var root = new DockPanel { Margin = new Thickness(12) };
         DockPanel.SetDock(bottomBar, Dock.Bottom);
+        DockPanel.SetDock(orientationRow, Dock.Bottom);
         DockPanel.SetDock(hintText, Dock.Bottom);
         DockPanel.SetDock(leftToolbar, Dock.Left);
         root.Children.Add(bottomBar);
+        root.Children.Add(orientationRow);
         root.Children.Add(hintText);
         root.Children.Add(leftToolbar);
         root.Children.Add(new Border

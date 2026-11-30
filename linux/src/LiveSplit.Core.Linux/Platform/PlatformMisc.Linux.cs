@@ -139,7 +139,7 @@ namespace LiveSplit.Updates
 {
     internal static class GitInfo
     {
-        public static string version => "1.8.36-0-glinux";
+        public static string version => "1.8.37-0-glinux";
         public static string branch => "master";
         public static string revision => "linux-port";
     }

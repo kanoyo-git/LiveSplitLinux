@@ -139,10 +139,37 @@ public class ASLMethod
             }
         }
 
-        // All .NET 10 runtime trusted platform assemblies
-        if (AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") is string tpa)
+        // An assembly from its file, or - in the single-file build, where bundled assemblies have no file
+        // (Location is "") - from the metadata the runtime has mapped.
+        unsafe void TryAddAssembly(Assembly assembly)
         {
-            foreach (string path in tpa.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            if (assembly == null || assembly.IsDynamic)
+                return;
+            if (!string.IsNullOrEmpty(assembly.Location) && File.Exists(assembly.Location))
+            {
+                TryAdd(assembly.Location);
+                return;
+            }
+            if (!seen.Add("loaded:" + assembly.FullName))
+                return;
+            try
+            {
+                if (System.Reflection.Metadata.AssemblyExtensions.TryGetRawMetadata(assembly, out byte* blob, out int length))
+                    refs.Add(AssemblyMetadata.Create(ModuleMetadata.CreateFromMetadata((IntPtr)blob, length)).GetReference());
+            }
+            catch { }
+        }
+
+        // The .NET runtime: its own assemblies when they are files (a framework-dependent build). The
+        // self-contained single-file release has none on disk and no list of them: there the .NET reference
+        // assemblies the build put beside this component (Components/asl-ref) stand in for them.
+        string[] runtime = (AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string ?? "")
+            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Where(File.Exists)
+            .ToArray();
+        if (runtime.Length > 0)
+        {
+            foreach (string path in runtime)
             {
                 string file = Path.GetFileName(path);
                 if (file.StartsWith("System.", StringComparison.Ordinal)
@@ -153,17 +180,27 @@ public class ASLMethod
                     TryAdd(path);
                 }
             }
+
+            TryAddAssembly(typeof(object).Assembly);
+            TryAddAssembly(typeof(Enumerable).Assembly);
+            TryAddAssembly(typeof(Process).Assembly);
+            TryAddAssembly(typeof(Microsoft.CSharp.RuntimeBinder.Binder).Assembly);
+            TryAddAssembly(typeof(System.Text.Json.JsonSerializer).Assembly);
+        }
+        else
+        {
+            string refDir = Path.Combine(Path.GetDirectoryName(typeof(ASLMethod).Assembly.Location) ?? AppContext.BaseDirectory, "asl-ref");
+            if (Directory.Exists(refDir))
+            {
+                foreach (string path in Directory.GetFiles(refDir, "*.dll"))
+                    TryAdd(path);
+            }
         }
 
-        // Core assemblies needed by ASL scripts
-        TryAdd(typeof(object).Assembly.Location);
-        TryAdd(typeof(Enumerable).Assembly.Location);
-        TryAdd(typeof(Process).Assembly.Location);
-        TryAdd(typeof(Microsoft.CSharp.RuntimeBinder.Binder).Assembly.Location);
-        TryAdd(typeof(System.Text.Json.JsonSerializer).Assembly.Location);
-        TryAdd(typeof(LiveSplitState).Assembly.Location);
-        TryAdd(typeof(System.Windows.Forms.Keys).Assembly.Location);
-        TryAdd(typeof(LiveSplit.Linux.Native.Process.LinuxProcessDiscovery).Assembly.Location);
+        // LiveSplit's own assemblies scripts use.
+        TryAddAssembly(typeof(LiveSplitState).Assembly);
+        TryAddAssembly(typeof(System.Windows.Forms.Keys).Assembly);
+        TryAddAssembly(typeof(LiveSplit.Linux.Native.Process.LinuxProcessDiscovery).Assembly);
 
         return [.. refs];
     }

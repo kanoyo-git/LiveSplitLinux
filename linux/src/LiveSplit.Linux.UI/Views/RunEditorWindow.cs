@@ -166,7 +166,7 @@ public sealed class RunEditorWindow : Window
                 Padding = new Thickness(8, 5),
                 Child = new SelectableTextBlock
                 {
-                    Text = $"Linux ptrace_scope={LinuxProcessMemory.GetPtraceScope()}: для чтения памяти игр выполните один раз:\n{LinuxProcessMemory.GetPtraceFixCommand()}",
+                    Text = $"Linux ptrace_scope={LinuxProcessMemory.GetPtraceScope()}: {L10n.T("to let auto splitters read game memory, run once:")}\n{LinuxProcessMemory.GetPtraceFixCommand()}",
                     FontSize = 11.5,
                     TextWrapping = TextWrapping.Wrap
                 }

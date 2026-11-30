@@ -19,4 +19,13 @@
     <Compile Include="Platform/**/*.cs" />
   </ItemGroup>
 
+  <!-- The .NET reference assemblies ASL scripts compile against in the self-contained single-file release, which has
+       no runtime assemblies on disk (ASLMethod.Linux.cs): Components/asl-ref. -->
+  <Target Name="CopyAslReferenceAssemblies" AfterTargets="Build">
+    <ItemGroup>
+      <_AslRef Include="@(Reference)" Condition="'%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App'" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_AslRef)" DestinationFolder="$(OutDir)asl-ref" SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>

@@ -16,11 +16,18 @@ fi
 echo "==> Fetching upstream/$UPSTREAM_BRANCH..."
 git fetch upstream "$UPSTREAM_BRANCH"
 
+# The root README.md is the Linux port's own: an upstream change to it never replaces it (the "ours" merge driver,
+# set up locally so no upstream file changes for it).
+git config merge.ours.driver true
+mkdir -p "$(git rev-parse --git-dir)/info"
+ATTRS="$(git rev-parse --git-dir)/info/attributes"
+grep -qx 'README.md merge=ours' "$ATTRS" 2>/dev/null || echo 'README.md merge=ours' >> "$ATTRS"
+
 echo "==> Merging upstream/$UPSTREAM_BRANCH..."
 git merge --no-edit "upstream/$UPSTREAM_BRANCH"
 
 echo "==> Updating git submodules..."
 git submodule update --init --recursive --jobs 8
 
-echo "==> Done! All upstream files & submodules stay untouched by the linux/ port layer."
+echo "==> Done! Upstream files and submodules are as upstream has them (the root README.md stays the Linux one)."
 echo "    Next: run ./linux/scripts/build-linux.sh (set REBUILD_NATIVE=1 if livesplit-core or asr-capi updated)."

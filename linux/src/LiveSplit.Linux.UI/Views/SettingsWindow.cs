@@ -55,9 +55,9 @@ public sealed class SettingsWindow : Window
         var origBackend = LinuxInputManager.Instance.BackendMode;
 
         Title = L10n.T("Settings");
-        Width = 580;
+        Width = 660;
         Height = 720;
-        MinWidth = 500;
+        MinWidth = 600;
         MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
@@ -83,7 +83,7 @@ public sealed class SettingsWindow : Window
         _deactivateOtherCb = new CheckBox { Content = L10n.T("Deactivate For Other Programs") };
         _doubleTapCb = new CheckBox { Content = L10n.T("Double Tap Prevention") };
         _gamepadCb = new CheckBox { Content = L10n.T("Allow Gamepads as Hotkeys") };
-        _delayBox = new NumericUpDown { Minimum = 0, Maximum = 10, Increment = 0.1m, FormatString = "F1", Width = 90 };
+        _delayBox = new NumericUpDown { Minimum = 0, Maximum = 10, Increment = 0.1m, FormatString = "F1", MinWidth = 130 };   // 90 left no room for the value beside the spinner buttons
 
         _globalCb.IsCheckedChanged += (_, _) =>
         {
