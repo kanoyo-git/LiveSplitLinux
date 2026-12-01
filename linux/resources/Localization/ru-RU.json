@@ -421,6 +421,16 @@
     "Rename Hotkey Profile": "Переименовать профиль клавиш",
     "Hotkey Profile Name:": "Название профиля:",
     "A Hotkey Profile with this name already exists.": "Профиль с таким именем уже существует.",
-    "Grant Memory Access Permission (Password)...": "Выдать права чтения памяти (ввести пароль)..."
+    "Grant Memory Access Permission (Password)...": "Выдать права чтения памяти (ввести пароль)...",
+    "Open Splits from URL": "Открыть сплиты по URL",
+    "Remove Selected": "Удалить выбранное",
+    "The selected file was not recognized as a splits file.": "Выбранный файл не распознан как файл сплитов.",
+    "The splits file couldn't be downloaded.": "Не удалось скачать файл сплитов.",
+    "The layout file couldn't be downloaded.": "Не удалось скачать файл макета.",
+    "The selected file was not recognized as a layout file. (": "Выбранный файл не распознан как файл макета. (",
+    "Could not open the file dialog.": "Не удалось открыть окно выбора файла.",
+    "This run did not beat your current splits. Would you like to save this run as a Personal Best?": "Этот забег не лучше текущих сплитов. Сохранить его как личный рекорд?",
+    "Your layout has been updated but not yet saved.\nDo you want to save your layout now?": "Макет изменён, но ещё не сохранён.\nСохранить макет сейчас?",
+    "Your splits have been updated but not yet saved.\nDo you want to save your splits now?": "Сплиты изменены, но ещё не сохранены.\nСохранить сплиты сейчас?"
   }
 }

@@ -12,6 +12,7 @@ using LiveSplit.Options;
 using LiveSplit.Server;
 using LiveSplit.UI;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using WF = System.Windows.Forms;
@@ -285,23 +286,39 @@ public partial class TimerWindow : Window
             string path = await FilePickers.OpenAsync(this, L10n.T("Open Splits"), "LiveSplit Splits (*.lss)|*.lss|All Files (*.*)|*.*");
             if (!string.IsNullOrEmpty(path)) _controller.OpenRunFromFile(path);
         }));
-        if (state.Settings.RecentSplits.Count > 0)
+        openSplitsMenu.Items.Add(MakeItem(L10n.T("From URL..."), async () =>
+        {
+            string url = await new TextInputWindow(L10n.T("Open Splits from URL"), L10n.T("URL:"), "").ShowDialog<string>(this);
+            if (!string.IsNullOrWhiteSpace(url)) await _controller.OpenRunFromUrlAsync(url);
+        }));
+        var recentSplits = state.Settings.RecentSplits.Reverse().Where(x => !string.IsNullOrWhiteSpace(x.Path)).Take(8).ToList();
+        if (recentSplits.Count > 0)
         {
             openSplitsMenu.Items.Add(new Separator());
-            foreach (var recent in state.Settings.RecentSplits.Reverse().Take(8))
+            foreach (var recent in recentSplits)
             {
                 string rPath = recent.Path;
-                if (string.IsNullOrWhiteSpace(rPath)) continue;
                 string label = !string.IsNullOrWhiteSpace(recent.GameName)
                     ? $"{recent.GameName} - {recent.CategoryName}"
                     : Path.GetFileName(rPath);
                 openSplitsMenu.Items.Add(MakeItem(label, () => _controller.OpenRunFromFile(rPath)));
             }
         }
+        openSplitsMenu.Items.Add(new Separator());
+        openSplitsMenu.Items.Add(MakeItem(L10n.T("Edit History"), async () =>
+        {
+            var kept = await new EditHistoryWindow(state.Settings.RecentSplits.Select(x => x.Path)).ShowDialog<List<string>>(this);
+            if (kept != null) _controller.SetRecentSplitsHistory(kept);
+        }));
         menu.Items.Add(openSplitsMenu);
 
         menu.Items.Add(MakeItem(L10n.T("Save Splits"), () => _controller.SaveSplits(false)));
         menu.Items.Add(MakeItem(L10n.T("Save Splits As..."), () => _controller.SaveSplitsAs()));
+        menu.Items.Add(MakeItem(L10n.T("Close Splits"), () =>
+        {
+            _controller.CloseSplits();
+            ApplyLayoutWindowProperties(applySize: true);
+        }));
         menu.Items.Add(new Separator());
 
         // Open Layout (+ Recent Layouts)
@@ -311,21 +328,33 @@ public partial class TimerWindow : Window
             string path = await FilePickers.OpenAsync(this, L10n.T("Open Layout"), "LiveSplit Layout (*.lsl)|*.lsl|All Files (*.*)|*.*");
             if (!string.IsNullOrEmpty(path)) _controller.OpenLayoutFromFile(path);
         }));
+        openLayoutMenu.Items.Add(MakeItem(L10n.T("From URL..."), async () =>
+        {
+            string url = await new TextInputWindow(L10n.T("Open Layout from URL"), L10n.T("URL:"), "").ShowDialog<string>(this);
+            if (!string.IsNullOrWhiteSpace(url) && await _controller.OpenLayoutFromUrlAsync(url))
+                ApplyLayoutWindowProperties(applySize: true);
+        }));
         openLayoutMenu.Items.Add(MakeItem(L10n.T("Reset to Default Layout"), () =>
         {
             _controller.SetLayout(_controller.CreateDefaultLayout(state));
             ApplyLayoutWindowProperties(applySize: true);
         }));
-        if (state.Settings.RecentLayouts.Count > 0)
+        var recentLayouts = state.Settings.RecentLayouts.Reverse().Where(x => !string.IsNullOrWhiteSpace(x)).Take(8).ToList();
+        if (recentLayouts.Count > 0)
         {
             openLayoutMenu.Items.Add(new Separator());
-            foreach (string rPath in state.Settings.RecentLayouts.Reverse().Take(8))
+            foreach (string rPath in recentLayouts)
             {
-                if (string.IsNullOrWhiteSpace(rPath)) continue;
                 string captured = rPath;
                 openLayoutMenu.Items.Add(MakeItem(Path.GetFileName(captured), () => _controller.OpenLayoutFromFile(captured)));
             }
         }
+        openLayoutMenu.Items.Add(new Separator());
+        openLayoutMenu.Items.Add(MakeItem(L10n.T("Edit History"), async () =>
+        {
+            var kept = await new EditHistoryWindow(state.Settings.RecentLayouts).ShowDialog<List<string>>(this);
+            if (kept != null) _controller.SetRecentLayoutsHistory(kept);
+        }));
         menu.Items.Add(openLayoutMenu);
 
         menu.Items.Add(MakeItem(L10n.T("Save Layout"), () => _controller.SaveLayout(false)));
@@ -364,10 +393,21 @@ public partial class TimerWindow : Window
             else timer.Split();
         }));
         controlMenu.Items.Add(MakeItem(state.CurrentPhase == TimerPhase.Paused ? L10n.T("Resume") : L10n.T("Pause"), () => timer.Pause()));
+        controlMenu.Items.Add(MakeItem(L10n.T("Undo All Pauses"), () => timer.UndoAllPauses()));
         controlMenu.Items.Add(MakeItem(L10n.T("Skip Split"), () => timer.SkipSplit()));
         controlMenu.Items.Add(MakeItem(L10n.T("Undo Split"), () => timer.UndoSplit()));
         controlMenu.Items.Add(MakeItem(L10n.T("Reset"), () => timer.Reset()));
         controlMenu.Items.Add(new Separator());
+        if (state.Settings.HotkeyProfiles.TryGetValue(state.CurrentHotkeyProfile, out var hotkeyProfile))
+        {
+            controlMenu.Items.Add(MakeItem((hotkeyProfile.GlobalHotkeysEnabled ? "✓ " : "   ") + L10n.T("Global Hotkeys"), () =>
+            {
+                hotkeyProfile.GlobalHotkeysEnabled = !hotkeyProfile.GlobalHotkeysEnabled;
+                _controller.RegisterHotkeys();
+                _controller.SaveSettings();
+            }));
+            controlMenu.Items.Add(new Separator());
+        }
 
         bool tcpOn = _controller.Server.ServerState == ServerStateType.TCP;
         bool wsOn = _controller.Server.ServerState == ServerStateType.Websocket;

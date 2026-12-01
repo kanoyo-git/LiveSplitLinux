@@ -377,6 +377,9 @@ public sealed class LiveSplitAppController : IDisposable
     private IRun LoadInitialRun(string splitsPath, ISettings settings)
     {
         string target = LinuxPaths.FromWindowsPath(splitsPath);
+        // Closed with "Close Splits": the empty entry is the last one, start with empty splits (upstream timer-only mode).
+        if (string.IsNullOrEmpty(target) && settings.RecentSplits.Count > 0 && string.IsNullOrEmpty(settings.RecentSplits[^1].Path))
+            return CreateEmptyRun();
         if (string.IsNullOrEmpty(target) && settings.RecentSplits.Count > 0)
         {
             string last = LinuxPaths.FromWindowsPath(settings.RecentSplits[^1].Path);
@@ -416,6 +419,9 @@ public sealed class LiveSplitAppController : IDisposable
     private ILayout LoadInitialLayout(string layoutPath, ISettings settings, LiveSplitState state)
     {
         string target = LinuxPaths.FromWindowsPath(layoutPath);
+        // "Close Splits" switched to the timer-only layout and left an empty entry last.
+        if (string.IsNullOrEmpty(target) && settings.RecentLayouts.Count > 0 && string.IsNullOrEmpty(settings.RecentLayouts[^1]))
+            return CreateTimerOnlyLayout();
         if (string.IsNullOrEmpty(target) && settings.RecentLayouts.Count > 0)
         {
             string last = LinuxPaths.FromWindowsPath(settings.RecentLayouts[^1]);
@@ -1087,6 +1093,151 @@ public sealed class LiveSplitAppController : IDisposable
             L10n.T("Save Layout?"), MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
         if (result == DialogResult.Yes) return SaveLayout(false);
         return result == DialogResult.No;
+    }
+
+    private static readonly System.Net.Http.HttpClient UrlClient = new() { Timeout = TimeSpan.FromSeconds(30) };
+
+    /// <summary>Upstream "Open Splits → From URL..." (URLRunImporter): the splits are not saved anywhere yet.</summary>
+    public async Task<bool> OpenRunFromUrlAsync(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return false;
+        IRun run;
+        try
+        {
+            byte[] data = await UrlClient.GetByteArrayAsync(new Uri(url.Trim())).ConfigureAwait(true);
+            try
+            {
+                using var stream = new MemoryStream(data);
+                run = new StandardFormatsRunFactory(stream, "").Create(new StandardComparisonGeneratorsFactory());
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+                MessageBox.Show(L10n.T("The selected file was not recognized as a splits file."), L10n.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex);
+            MessageBox.Show(L10n.T("The splits file couldn't be downloaded."), L10n.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
+        }
+
+        if (!ConfirmSaveSplitsIfChanged()) return false;
+        run.HasChanged = true;
+        SetRun(run);
+        State.CallRunManuallyModified();
+        return true;
+    }
+
+    /// <summary>Upstream "Open Layout → From URL..." (ge.tt share links resolve to the file itself).</summary>
+    public async Task<bool> OpenLayoutFromUrlAsync(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return false;
+        try
+        {
+            var uri = new Uri(url.Trim());
+            if (uri.Host.Equals("ge.tt", StringComparison.OrdinalIgnoreCase)
+                && uri.LocalPath.Length > 0 && !uri.LocalPath[1..].Contains('/'))
+            {
+                uri = new Uri($"http://ge.tt/api/1/files{uri.LocalPath}/0/blob?download");
+            }
+
+            byte[] data = await UrlClient.GetByteArrayAsync(uri).ConfigureAwait(true);
+            ILayout layout;
+            try
+            {
+                using var stream = new MemoryStream(data);
+                layout = new XMLLayoutFactory(stream).Create(State);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+                MessageBox.Show(L10n.T("The selected file was not recognized as a layout file. (") + ex.Message + ")", L10n.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+
+            if (!ConfirmSaveLayoutIfChanged()) return false;
+            layout.HasChanged = true;
+            SetLayout(layout);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex);
+            MessageBox.Show(L10n.T("The layout file couldn't be downloaded."), L10n.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
+        }
+    }
+
+    /// <summary>Upstream TimerOnlyLayoutFactory: one Timer component, 252×50.</summary>
+    private ILayout CreateTimerOnlyLayout(ILayout current = null)
+    {
+        var layout = new Layout
+        {
+            Settings = current?.Settings ?? new StandardLayoutSettingsFactory().Create(),
+            Mode = current?.Mode ?? LayoutMode.Vertical,
+            VerticalWidth = 252,
+            VerticalHeight = 50,
+            HorizontalWidth = 252,
+            HorizontalHeight = 50,
+            X = current?.X ?? 100,
+            Y = current?.Y ?? 100,
+        };
+        layout.LayoutComponents.Add(new LayoutComponent("LiveSplit.Timer.dll", null));
+        return layout;
+    }
+
+    /// <summary>Upstream StandardRunFactory: no game, no category, one unnamed segment.</summary>
+    private static IRun CreateEmptyRun()
+    {
+        var run = new Run(new StandardComparisonGeneratorsFactory()) { GameName = "", CategoryName = "" };
+        run.AddSegment("");
+        return run;
+    }
+
+    private bool IsTimerOnlyLayout =>
+        State.Layout != null
+        && State.Layout.LayoutComponents.Count == 1
+        && string.Equals(Path.GetFileName(State.Layout.LayoutComponents[0].Path), "LiveSplit.Timer.dll", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Upstream "Close Splits": empty splits and the timer-only layout; the next start opens them too.</summary>
+    public void CloseSplits()
+    {
+        bool needToChangeLayout = !IsTimerOnlyLayout;
+        if (!ConfirmSaveSplitsIfChanged()) return;
+        if (needToChangeLayout && !ConfirmSaveLayoutIfChanged()) return;
+
+        if (!string.IsNullOrEmpty(State.Run?.FilePath))
+            State.Settings.AddToRecentSplits(State.Run.FilePath, State.Run, State.CurrentTimingMethod, State.CurrentHotkeyProfile);
+
+        TimerModel.Reset();
+        SetRun(CreateEmptyRun());
+        State.Settings.AddToRecentSplits("", null, TimingMethod.RealTime, State.CurrentHotkeyProfile);
+
+        if (needToChangeLayout)
+        {
+            SetLayout(CreateTimerOnlyLayout(State.Layout));
+            State.Settings.AddToRecentLayouts("");
+        }
+        SaveSettings();
+    }
+
+    /// <summary>Upstream "Edit History": keeps only the recent splits files still in <paramref name="paths"/>.</summary>
+    public void SetRecentSplitsHistory(IEnumerable<string> paths)
+    {
+        var keep = new HashSet<string>(paths);
+        State.Settings.RecentSplits = [.. State.Settings.RecentSplits.Where(x => string.IsNullOrEmpty(x.Path) || keep.Contains(x.Path))];
+        SaveSettings();
+    }
+
+    /// <summary>Upstream "Edit History" for layouts.</summary>
+    public void SetRecentLayoutsHistory(IEnumerable<string> paths)
+    {
+        var keep = new HashSet<string>(paths);
+        State.Settings.RecentLayouts = [.. State.Settings.RecentLayouts.Where(x => string.IsNullOrEmpty(x) || keep.Contains(x))];
+        SaveSettings();
     }
 
     public bool OpenLayoutFromFile(string path)

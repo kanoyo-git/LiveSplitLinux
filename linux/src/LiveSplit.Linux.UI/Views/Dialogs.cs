@@ -69,6 +69,53 @@ public sealed class MessageBoxWindow : Window
     }
 }
 
+/// <summary>
+/// Upstream EditHistoryDialog: the recent files, newest first; "Remove Selected", OK keeps what is left.
+/// Closes with the remaining paths (oldest first, like the settings store them) or null on Cancel.
+/// </summary>
+public sealed class EditHistoryWindow : Window
+{
+    public EditHistoryWindow(System.Collections.Generic.IEnumerable<string> history)
+    {
+        Title = L10n.T("Edit History");
+        Width = 520;
+        Height = 360;
+        MinWidth = 320;
+        MinHeight = 200;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+        var items = new System.Collections.ObjectModel.ObservableCollection<string>(
+            history.Reverse().Where(x => !string.IsNullOrEmpty(x)).Distinct());
+        var list = new ListBox { ItemsSource = items, SelectionMode = SelectionMode.Multiple };
+        ScrollViewer.SetHorizontalScrollBarVisibility(list, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
+
+        var remove = new Button { Content = L10n.T("Remove Selected"), MinWidth = 120 };
+        remove.Click += (_, _) =>
+        {
+            foreach (string item in list.SelectedItems?.Cast<string>().ToList() ?? [])
+                items.Remove(item);
+        };
+        var ok = new Button { Content = L10n.T("OK"), MinWidth = 76, IsDefault = true };
+        ok.Click += (_, _) => Close(items.Reverse().ToList());
+        var cancel = new Button { Content = L10n.T("Cancel"), MinWidth = 76, IsCancel = true };
+        cancel.Click += (_, _) => Close(null);
+
+        var buttons = new DockPanel { Margin = new Thickness(0, 12, 0, 0) };
+        DockPanel.SetDock(remove, Dock.Left);
+        buttons.Children.Add(remove);
+        var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+        right.Children.Add(ok);
+        right.Children.Add(cancel);
+        buttons.Children.Add(right);
+
+        var root = new DockPanel { Margin = new Thickness(16) };
+        DockPanel.SetDock(buttons, Dock.Bottom);
+        root.Children.Add(buttons);
+        root.Children.Add(list);
+        Content = root;
+    }
+}
+
 public sealed class TextInputWindow : Window
 {
     public TextInputWindow(string title, string prompt, string initialText)
