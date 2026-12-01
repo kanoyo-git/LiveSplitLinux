@@ -206,16 +206,35 @@ public sealed class RunEditorWindow : Window
             Child = segScroll
         };
 
-        var rtTab = new TabItem { Header = L10n.T("Real Time") };
-        var gtTab = new TabItem { Header = L10n.T("Game Time") };
+        // Three tabs in one row (the theme's tab headers are large).
+        var rtTab = new TabItem { Header = L10n.T("Real Time"), FontSize = 17 };
+        var gtTab = new TabItem { Header = L10n.T("Game Time"), FontSize = 17 };
+        // Upstream RunEditorDialog's third tab: speedrun.com metadata (MetadataControl) in place of the segments.
+        var infoTab = new TabItem { Header = L10n.T("Additional Info"), FontSize = 17 };
+        var metadataPanel = new SpeedrunComMetadataPanel(_run, () => this) { IsVisible = false };
+        bool metadataLoadedFor = false;
+        string metadataGame = null;
         var timingTabs = new TabControl
         {
-            ItemsSource = new[] { rtTab, gtTab },
+            ItemsSource = new[] { rtTab, gtTab, infoTab },
             SelectedIndex = _editingMethod == TimingMethod.GameTime ? 1 : 0,
             Padding = new Thickness(0)
         };
         timingTabs.SelectionChanged += (_, _) =>
         {
+            bool info = timingTabs.SelectedIndex == 2;
+            segBorder.IsVisible = !info;
+            metadataPanel.IsVisible = info;
+            if (info)
+            {
+                if (!metadataLoadedFor || metadataGame != _run.GameName)
+                {
+                    metadataLoadedFor = true;
+                    metadataGame = _run.GameName;
+                    metadataPanel.Refresh();
+                }
+                return;
+            }
             _editingMethod = timingTabs.SelectedIndex == 1 ? TimingMethod.GameTime : TimingMethod.RealTime;
             RebuildSegmentsUi();
         };
@@ -223,7 +242,10 @@ public sealed class RunEditorWindow : Window
         var rightGridDock = new DockPanel();
         DockPanel.SetDock(timingTabs, Dock.Top);
         rightGridDock.Children.Add(timingTabs);
-        rightGridDock.Children.Add(segBorder);
+        var tabBody = new Panel();
+        tabBody.Children.Add(segBorder);
+        tabBody.Children.Add(metadataPanel);
+        rightGridDock.Children.Add(tabBody);
 
         var centerDock = new DockPanel();
         DockPanel.SetDock(segToolbar, Dock.Left);

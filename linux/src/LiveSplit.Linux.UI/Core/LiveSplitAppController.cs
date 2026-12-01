@@ -149,6 +149,8 @@ public sealed class LiveSplitAppController : IDisposable
 
         ComponentManager.BasePath = AppContext.BaseDirectory;
         ComponentManager.EnsureFactoriesLoaded();
+        // Upstream TimerForm: speedrun.com submissions ask for the API key (stored in the credential store).
+        LiveSplit.Web.Share.SpeedrunCom.Authenticator = new LiveSplit.Web.Share.SpeedrunComApiKeyPrompt();
         Log.Info($"Loaded {ComponentManager.ComponentFactories.Count} LiveSplit components from {ComponentManager.GetComponentsDirectory()}");
 
         LoadLinuxPreferences();

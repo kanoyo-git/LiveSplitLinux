@@ -321,7 +321,9 @@ public partial class TimerWindow : Window
         }));
         menu.Items.Add(MakeItem(L10n.T("Share..."), async () =>
         {
-            var dlg = new ShareRunWindow((LiveSplitState)state.Clone(), state.Settings, _controller.CaptureScreenshot);
+            ShareRunWindow dlg = null;
+            dlg = new ShareRunWindow((LiveSplitState)state.Clone(), state.Settings, _controller.CaptureScreenshot,
+                _ => new SpeedrunComSharePlatform(() => (Window)dlg ?? this));
             await dlg.ShowDialog(this);
         }));
         menu.Items.Add(new Separator());
