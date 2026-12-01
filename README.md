@@ -51,19 +51,26 @@ shows which ones are active.
 
 - **Splits and layouts** in the original's `.lss` and `.lsl` formats: files from Windows LiveSplit open as they are and back.
 - **Splits Editor, Layout Editor and Settings**, comparisons, Real Time and Game Time, hotkey profiles.
-- **22 official components**: Title, Splits, Subsplits, Timer, Detailed Timer, Previous Segment, Possible Time Save,
+- **23 official components**: Title, Splits, Subsplits, Timer, Detailed Timer, Previous Segment, Possible Time Save,
   Sum of Best, Delta, Current Comparison, Comparison Time, Run Prediction, Total Playtime, World Record, Text, Counter,
-  Graph, Blank Space, Hotkey Indicator, therun.gg, and the auto splitting runtimes below.
+  Graph, Blank Space, Hotkey Indicator, therun.gg, Video (needs VLC 3 / `libvlc` installed), and the auto splitting
+  runtimes below.
 - **Auto splitters**: ASL scripts (`.asl`) and the Auto Splitting Runtime (`.wasm`), downloaded for your game as in the
   original; for native Linux games and Windows games under Proton / Wine.
 - **SourceSplit and BunnySplit** for native Source and GoldSrc games (Half-Life 2 and its mods, Half-Life).
 - **The LiveSplit Server**: TCP, WebSocket and the `LiveSplit` named pipe (a Unix socket), with the original's
   [commands](https://github.com/LiveSplit/LiveSplit#the-livesplit-server).
 - **Process & Module Inspector** (*Auto-Splitter* menu): which game processes and modules LiveSplit sees, native or Proton.
+- **racetime.gg races**: the race list in the menu, the race window with the chat, commands and entrants, the race
+  comparisons; you log in through your browser. The race window is native (the original shows racetime.gg's page in
+  WebView2, which Linux does not have).
+- **speedrun.com**: the *Additional Info* tab of the Splits Editor (region, platform, emulator, variables, rules),
+  *Associate with Speedrun.com*, and *Submit Run* with your API key.
+- **Share...**: X, Bluesky, Twitch, a screenshot, Imgur, Excel and speedrun.com, as in the original.
+- **Open Splits / Open Layout From URL**, *Edit History*, *Close Splits*, *Undo All Pauses* and the *Global Hotkeys* toggle.
 - English and Russian interface.
 
-Not in the Linux version yet: racing (SpeedRunsLive, racetime.gg), browsing and submitting runs on speedrun.com,
-sharing (X, Bluesky, Imgur, Twitch) and the Video component.
+Not in the Linux version: SpeedRunsLive races.
 
 <p align="center">
   <img src="linux/docs/screenshots/editor.png" alt="Splits Editor" width="640"/>

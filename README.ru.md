@@ -51,19 +51,26 @@ sudo setcap cap_sys_ptrace=eip ./LiveSplit
 
 - **Сплиты и лейауты** в форматах оригинала `.lss` и `.lsl`: файлы из Windows-версии открываются как есть, и обратно.
 - **Редактор сплитов, редактор лейаута и настройки**, сравнения, Real Time и Game Time, профили хоткеев.
-- **22 официальных компонента**: Title, Splits, Subsplits, Timer, Detailed Timer, Previous Segment, Possible Time Save,
+- **23 официальных компонента**: Title, Splits, Subsplits, Timer, Detailed Timer, Previous Segment, Possible Time Save,
   Sum of Best, Delta, Current Comparison, Comparison Time, Run Prediction, Total Playtime, World Record, Text, Counter,
-  Graph, Blank Space, Hotkey Indicator, therun.gg и среды автосплиттеров ниже.
+  Graph, Blank Space, Hotkey Indicator, therun.gg, Video (нужен установленный VLC 3 / `libvlc`) и среды автосплиттеров
+  ниже.
 - **Автосплиттеры**: ASL-скрипты (`.asl`) и Auto Splitting Runtime (`.wasm`), которые, как в оригинале, скачиваются для
   вашей игры; для нативных Linux-игр и для Windows-игр под Proton / Wine.
 - **SourceSplit и BunnySplit** для нативных игр на Source и GoldSrc (Half-Life 2 и моды к нему, Half-Life).
 - **Сервер LiveSplit**: TCP, WebSocket и именованный канал `LiveSplit` (Unix-сокет) с
   [командами](https://github.com/LiveSplit/LiveSplit#the-livesplit-server) оригинала.
 - **Process & Module Inspector** (меню *Auto-Splitter*): какие процессы и модули игры видит LiveSplit, нативные или Proton.
+- **Гонки racetime.gg**: список гонок в меню, окно гонки с чатом, командами и участниками, сравнения гонки; вход через
+  браузер. Окно гонки нативное (оригинал показывает страницу racetime.gg в WebView2, которого на Linux нет).
+- **speedrun.com**: вкладка *Дополнительно* в редакторе сплитов (регион, платформа, эмулятор, переменные, правила),
+  *Связать с забегом на speedrun.com* и *Отправить забег* с вашим ключом API.
+- **Поделиться...**: X, Bluesky, Twitch, скриншот, Imgur, Excel и speedrun.com, как в оригинале.
+- **Открыть сплиты / макет по URL**, *Редактировать историю*, *Закрыть сплиты*, *Отменить все паузы* и переключатель
+  *Глобальные горячие клавиши*.
 - Интерфейс на английском и русском.
 
-Пока нет в Linux-версии: гонок (SpeedRunsLive, racetime.gg), просмотра и отправки ранов на speedrun.com, шаринга
-(X, Bluesky, Imgur, Twitch) и компонента Video.
+Нет в Linux-версии: гонок SpeedRunsLive.
 
 <p align="center">
   <img src="linux/docs/screenshots/editor.png" alt="Редактор сплитов" width="640"/>
