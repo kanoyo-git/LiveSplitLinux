@@ -3,6 +3,11 @@
   <PropertyGroup>
     <AssemblyName>LiveSplit.SourceSplit.Linux</AssemblyName>
     <RootNamespace>LiveSplit.SourceSplit.Linux</RootNamespace>
+    <Version>3.3.4.6-linux.3</Version>
+    <AssemblyVersion>3.3.4.6</AssemblyVersion>
+    <FileVersion>3.3.4.6</FileVersion>
+    <InformationalVersion>3.3.4.6-linux.3</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
