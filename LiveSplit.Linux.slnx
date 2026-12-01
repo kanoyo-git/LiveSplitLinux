@@ -32,6 +32,7 @@
     <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.Title/LiveSplit.Title.Linux.csproj" />
     <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.TotalPlaytime/LiveSplit.TotalPlaytime.Linux.csproj" />
     <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.WorldRecord/LiveSplit.WorldRecord.Linux.csproj" />
+    <Project Path="linux/src/LiveSplit.Components.Linux/LiveSplit.Racetime/LiveSplit.Racetime.Linux.csproj" />
   </Folder>
   <Folder Name="/linux-test/">
     <Project Path="linux/test/LiveSplit.Linux.Tests/LiveSplit.Linux.Tests.csproj" />

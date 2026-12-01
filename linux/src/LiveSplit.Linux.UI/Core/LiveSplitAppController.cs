@@ -149,6 +149,8 @@ public sealed class LiveSplitAppController : IDisposable
 
         ComponentManager.BasePath = AppContext.BaseDirectory;
         ComponentManager.EnsureFactoriesLoaded();
+        // Upstream TimerForm: race providers (racetime.gg) before the settings, which create their settings.
+        ComponentManager.RaceProviderFactories = ComponentManager.LoadAllFactories<IRaceProviderFactory>();
         // Upstream TimerForm: speedrun.com submissions ask for the API key (stored in the credential store).
         LiveSplit.Web.Share.SpeedrunCom.Authenticator = new LiveSplit.Web.Share.SpeedrunComApiKeyPrompt();
         Log.Info($"Loaded {ComponentManager.ComponentFactories.Count} LiveSplit components from {ComponentManager.GetComponentsDirectory()}");
@@ -756,6 +758,34 @@ public sealed class LiveSplitAppController : IDisposable
         }
 
         StateVisualChanged?.Invoke();
+    }
+
+    private List<RaceProviderAPI> _raceProviders;
+
+    /// <summary>Upstream TimerForm.UpdateRaceProviderIntegration: the enabled race providers (racetime.gg).</summary>
+    public IReadOnlyList<RaceProviderAPI> RaceProviders
+    {
+        get
+        {
+            if (_raceProviders == null)
+            {
+                _raceProviders = [];
+                foreach (var pair in ComponentManager.RaceProviderFactories)
+                {
+                    try
+                    {
+                        RaceProviderSettings providerSettings = State.Settings.RaceProvider.FirstOrDefault(x => x.Name == pair.Key);
+                        if (providerSettings is { Enabled: false }) continue;
+                        _raceProviders.Add(pair.Value.Create(TimerModel, providerSettings));
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error(ex);
+                    }
+                }
+            }
+            return _raceProviders;
+        }
     }
 
     public bool OpenRunFromFile(string path)

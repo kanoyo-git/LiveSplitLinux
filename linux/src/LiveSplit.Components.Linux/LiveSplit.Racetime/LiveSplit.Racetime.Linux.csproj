@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    racetime.gg races (upstream components/LiveSplit.Racetime), compiled from the upstream sources with the
+    Windows-only parts replaced: the race window (WinForms + WebView2) is an Avalonia window with the race chat,
+    the settings control is a stub, the resources are read from the upstream .resx (strings only), and the
+    authenticator opens the browser through xdg-open (generated from the upstream file, see below).
+  -->
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.Racetime</AssemblyName>
+    <RacetimeSrc>$(UpstreamComponentsPath)LiveSplit.Racetime/src/LiveSplit.Racetime/</RacetimeSrc>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(RacetimeSrc)**/*.cs"
+             Exclude="$(RacetimeSrc)obj/**;
+                      $(RacetimeSrc)bin/**;
+                      $(RacetimeSrc)Properties/Resources.Designer.cs;
+                      $(RacetimeSrc)View/ChannelForm.cs;
+                      $(RacetimeSrc)View/ChannelForm.Designer.cs;
+                      $(RacetimeSrc)RacetimeSettingsControl.cs;
+                      $(RacetimeSrc)RacetimeSettingsControl.Designer.cs;
+                      $(RacetimeSrc)Controller/RacetimeAuthenticator.cs" />
+    <Compile Include="Platform/**/*.cs" />
+    <Compile Include="$(IntermediateOutputPath)RacetimeAuthenticator.Linux.g.cs" />
+    <!-- Embedded as is (the .resx also holds WinForms binary samples .NET on Linux cannot compile). -->
+    <EmbeddedResource Include="$(RacetimeSrc)Properties/Resources.resx"
+                      LogicalName="LiveSplit.Racetime.Resources.resx" Type="Non-Resx" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!--
+    The upstream authenticator opens the authorization page with System.Diagnostics.Process.Start(url), which
+    .NET on Linux runs as a program. The build takes the upstream file and only swaps that call; if upstream
+    changes the line, the build stops here instead of shipping an authenticator that cannot open the browser.
+  -->
+  <UsingTask TaskName="LinuxReplaceInSource" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+      <Find ParameterType="System.String" Required="true" />
+      <Replacement ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        string text = System.IO.File.ReadAllText(Source);
+        if (!text.Contains(Find))
+        {
+            Log.LogError("Upstream " + Source + " no longer contains '" + Find + "': update the Linux replacement in LiveSplit.Racetime.Linux.csproj.");
+            return false;
+        }
+        string result = "// Generated from upstream " + System.IO.Path.GetFileName(Source) + ": '" + Find + "' -> '" + Replacement + "'.\n"
+            + text.Replace(Find, Replacement);
+        if (!System.IO.File.Exists(Destination) || System.IO.File.ReadAllText(Destination) != result)
+        {
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Destination));
+            System.IO.File.WriteAllText(Destination, result);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="GenerateLinuxRacetimeAuthenticator" BeforeTargets="CoreCompile;BeforeBuild">
+    <LinuxReplaceInSource Source="$(RacetimeSrc)Controller/RacetimeAuthenticator.cs"
+                          Destination="$(IntermediateOutputPath)RacetimeAuthenticator.Linux.g.cs"
+                          Find="System.Diagnostics.Process.Start(request);"
+                          Replacement="LiveSplit.Linux.Compat.LinuxUiBridge.OpenUrl(request);" />
+  </Target>
+
+</Project>

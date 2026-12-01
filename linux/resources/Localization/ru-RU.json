@@ -484,6 +484,27 @@
     "are timed without the loading times": "засекаются без загрузок",
     "require video proof": "требуют видео",
     "Associate with Speedrun.com...": "Связать с забегом на speedrun.com...",
-    "Show on Speedrun.com...": "Открыть на speedrun.com..."
+    "Show on Speedrun.com...": "Открыть на speedrun.com...",
+    "Message or .command": "Сообщение или .команда",
+    "Connecting to ": "Подключение к ",
+    "Send": "Отправить",
+    "Join": "Войти",
+    "Ready": "Готов",
+    "Not Ready": "Не готов",
+    "Leave": "Выйти",
+    "Done": "Финиш",
+    "Undo Done": "Отменить финиш",
+    "Forfeit": "Сдаться",
+    "Entrants": "Участники",
+    "Entrant": "участник",
+    "Connecting to racetime.gg... The first time, your browser asks you to log in.": "Подключение к racetime.gg... В первый раз браузер попросит войти.",
+    "Disconnected": "Отключено",
+    "Logging in to racetime.gg failed.": "Не удалось войти на racetime.gg.",
+    "You were removed from this race.": "Вас убрали из этой гонки.",
+    "Waiting for the race...": "Ожидание гонки...",
+    "{0} · {1} entrants · you: {2}": "{0} · участников: {1} · вы: {2}",
+    "Do you want to FORFEIT before closing the window?": "Сдаться перед закрытием окна?",
+    "{0} Races": "Гонки {0}",
+    "New Race...": "Новая гонка..."
   }
 }

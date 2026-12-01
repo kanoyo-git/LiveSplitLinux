@@ -319,6 +319,8 @@ public partial class TimerWindow : Window
             _controller.CloseSplits();
             ApplyLayoutWindowProperties(applySize: true);
         }));
+        foreach (var raceProvider in _controller.RaceProviders)
+            menu.Items.Add(BuildRaceMenu(raceProvider));
         menu.Items.Add(MakeItem(L10n.T("Share..."), async () =>
         {
             ShareRunWindow dlg = null;
@@ -578,6 +580,45 @@ public partial class TimerWindow : Window
 
         return menu;
     }
+
+    /// <summary>
+    /// Upstream TimerForm.RacesRefreshed: "{provider} Races" with the open races (join), the started ones and
+    /// "New Race...". The list is asked for again each time the submenu opens.
+    /// </summary>
+    private MenuItem BuildRaceMenu(LiveSplit.UI.Components.RaceProviderAPI provider)
+    {
+        var raceMenu = new MenuItem { Header = string.Format(L10n.T("{0} Races"), provider.ProviderName) };
+        void Fill()
+        {
+            raceMenu.Items.Clear();
+            var races = provider.GetRaces()?.ToList() ?? [];
+            foreach (var race in races.Where(r => r.State == 1))
+            {
+                string id = race.Id;
+                string title = $"{Shorten($"{race.GameName} - {race.Goal}")} ({race.NumEntrants} {(race.NumEntrants == 1 ? L10n.T("Entrant") : L10n.T("Entrants"))})";
+                raceMenu.Items.Add(MakeItem(title, () => provider.JoinRace?.Invoke(_controller.TimerModel, id)));
+            }
+            if (raceMenu.Items.Count > 0) raceMenu.Items.Add(new Separator());
+            int before = raceMenu.Items.Count;
+            foreach (var race in races.Where(r => r.State == 3))
+            {
+                string id = race.Id;
+                TimeSpan elapsed = DateTime.UtcNow - DateTimeOffset.FromUnixTimeSeconds(race.Starttime).UtcDateTime;
+                string clock = (elapsed < TimeSpan.Zero ? "-" : "") + elapsed.Duration().ToString(@"h\:mm\:ss");
+                raceMenu.Items.Add(MakeItem($"[{clock}] {Shorten($"{race.GameName} - {race.Goal}")} ({race.Finishes}/{race.NumEntrants - race.Forfeits})",
+                    () => provider.JoinRace?.Invoke(_controller.TimerModel, id)));
+            }
+            if (raceMenu.Items.Count > before) raceMenu.Items.Add(new Separator());
+            raceMenu.Items.Add(MakeItem(L10n.T("New Race..."), () => provider.CreateRace?.Invoke(_controller.TimerModel)));
+        }
+        provider.RacesRefreshedCallback = _ => Dispatcher.UIThread.Post(Fill);
+        raceMenu.SubmenuOpened += (_, _) => provider.RefreshRacesListAsync();
+        Fill();
+        provider.RefreshRacesListAsync();
+        return raceMenu;
+    }
+
+    private static string Shorten(string text) => text.Length > 50 ? text[..47] + "..." : text;
 
     private static MenuItem MakeItem(string header, Action onClick)
     {
