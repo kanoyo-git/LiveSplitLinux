@@ -114,6 +114,54 @@ public static class AvaloniaKeyMapper
                 string path = await LiveSplit.Linux.UI.Core.FilePickers.SaveAsync(owner, string.IsNullOrEmpty(title) ? "Save File" : title, filter, defaultName);
                 return !string.IsNullOrEmpty(path) ? (WF.DialogResult.OK, path) : (WF.DialogResult.Cancel, null);
             }, (WF.DialogResult.Cancel, null));
+
+        LinuxUiBridge.ShowInputBox = (title, prompts, values) =>
+            RunModalOnUi(getActiveWindow, async owner =>
+            {
+                string[] result = await new InputBoxWindow(title, prompts, values).ShowDialog<string[]>(owner);
+                return result != null ? (WF.DialogResult.OK, result) : (WF.DialogResult.Cancel, values);
+            }, (WF.DialogResult.Cancel, values));
+
+        LinuxUiBridge.ShowLoginBox = (title, userPrompt, passwordPrompt, user, password, remember) =>
+            RunModalOnUi(getActiveWindow, async owner =>
+            {
+                var result = await new LoginBoxWindow(title, userPrompt, passwordPrompt, user, password, remember).ShowDialog<LoginBoxWindow.Result>(owner);
+                return result != null
+                    ? (WF.DialogResult.OK, result.User, result.Password, result.Remember)
+                    : (WF.DialogResult.Cancel, user, password, remember);
+            }, (WF.DialogResult.Cancel, user, password, remember));
+
+        LinuxUiBridge.ShowSearchChoice = (title, query, search, allowNone) =>
+            RunModalOnUi(getActiveWindow, async owner =>
+            {
+                int? index = await new SearchChoiceWindow(title, query, search, allowNone).ShowDialog<int?>(owner);
+                return index.HasValue ? (WF.DialogResult.OK, index.Value) : (WF.DialogResult.Cancel, -1);
+            }, (WF.DialogResult.Cancel, -1));
+
+        LinuxUiBridge.SetClipboardText = text => Dispatcher.UIThread.Post(async () =>
+        {
+            try
+            {
+                var clipboard = getActiveWindow?.Invoke()?.Clipboard;
+                if (clipboard != null) await clipboard.SetTextAsync(text);
+            }
+            catch (Exception ex) { LiveSplit.Options.Log.Error(ex); }
+        });
+
+        // Avalonia 11.3: the old SetDataObjectAsync with an "image/png" byte[] claims nothing on X11; a Bitmap
+        // goes through the platform's own image formats.
+        LinuxUiBridge.SetClipboardPng = png => Dispatcher.UIThread.Post(async () =>
+        {
+            try
+            {
+                var clipboard = getActiveWindow?.Invoke()?.Clipboard;
+                if (clipboard == null || png == null) return;
+                using var stream = new System.IO.MemoryStream(png);
+                var bitmap = new Avalonia.Media.Imaging.Bitmap(stream);
+                await Avalonia.Input.Platform.ClipboardExtensions.SetBitmapAsync(clipboard, bitmap);
+            }
+            catch (Exception ex) { LiveSplit.Options.Log.Error(ex); }
+        });
     }
 
     private static T RunModalOnUi<T>(Func<Window> getWindow, Func<Window, Task<T>> showAsync, T fallback)

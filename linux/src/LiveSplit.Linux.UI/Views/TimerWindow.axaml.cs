@@ -319,6 +319,11 @@ public partial class TimerWindow : Window
             _controller.CloseSplits();
             ApplyLayoutWindowProperties(applySize: true);
         }));
+        menu.Items.Add(MakeItem(L10n.T("Share..."), async () =>
+        {
+            var dlg = new ShareRunWindow((LiveSplitState)state.Clone(), state.Settings, _controller.CaptureScreenshot);
+            await dlg.ShowDialog(this);
+        }));
         menu.Items.Add(new Separator());
 
         // Open Layout (+ Recent Layouts)

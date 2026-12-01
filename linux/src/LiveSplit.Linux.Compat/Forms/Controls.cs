@@ -39,6 +39,40 @@ namespace LiveSplit.Linux.Compat
 
         public static Func<Font, (System.Windows.Forms.DialogResult Result, Font Font)> ShowFontDialog { get; set; }
             = f => (System.Windows.Forms.DialogResult.Cancel, f);
+
+        /// <summary>InputBox: title, prompts (one or two lines), values → result and values.</summary>
+        public static Func<string, string[], string[], (System.Windows.Forms.DialogResult Result, string[] Values)> ShowInputBox { get; set; }
+            = (_, _, values) => (System.Windows.Forms.DialogResult.Cancel, values);
+
+        /// <summary>LoginBox: title, user prompt, password prompt, user, password, remember.</summary>
+        public static Func<string, string, string, string, string, bool, (System.Windows.Forms.DialogResult Result, string User, string Password, bool Remember)> ShowLoginBox { get; set; }
+            = (_, _, _, user, password, remember) => (System.Windows.Forms.DialogResult.Cancel, user, password, remember);
+
+        /// <summary>
+        /// A search-and-pick list (upstream TwitchGameResolveDialog): title, first query, search(query) → names,
+        /// "none" allowed. Result OK with the picked index into the last search, -1 for "none"; Cancel.
+        /// </summary>
+        public static Func<string, string, Func<string, System.Collections.Generic.IList<string>>, bool, (System.Windows.Forms.DialogResult Result, int Index)> ShowSearchChoice { get; set; }
+            = (_, _, _, _) => (System.Windows.Forms.DialogResult.Cancel, -1);
+
+        /// <summary>The desktop clipboard: text, and an image as PNG bytes.</summary>
+        public static Action<string> SetClipboardText { get; set; } = _ => { };
+        public static Action<byte[]> SetClipboardPng { get; set; } = _ => { };
+
+        /// <summary>Opens a link or file in the desktop's default application (xdg-open).</summary>
+        public static Action<string> OpenUrl { get; set; } = url =>
+        {
+            try
+            {
+                var psi = new System.Diagnostics.ProcessStartInfo("xdg-open") { UseShellExecute = false };
+                psi.ArgumentList.Add(url);
+                System.Diagnostics.Process.Start(psi)?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"[OpenUrl] {url}: {ex.Message}");
+            }
+        };
     }
 }
 
@@ -1532,12 +1566,27 @@ namespace System.Windows.Forms
 
     public static class Clipboard
     {
+        // GetText answers what this process put there last; SetText/SetImage reach the desktop clipboard.
         private static string _text = string.Empty;
-        public static void SetText(string text) => _text = text ?? string.Empty;
+        public static void SetText(string text)
+        {
+            _text = text ?? string.Empty;
+            LiveSplit.Linux.Compat.LinuxUiBridge.SetClipboardText(_text);
+        }
         public static string GetText() => _text;
         public static bool ContainsText() => !string.IsNullOrEmpty(_text);
-        public static void SetImage(Image image) { }
-        public static void SetDataObject(object data, bool copy = false) { if (data is string s) _text = s; }
+        public static void SetImage(Image image)
+        {
+            if (image == null) return;
+            using var stream = new System.IO.MemoryStream();
+            image.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+            LiveSplit.Linux.Compat.LinuxUiBridge.SetClipboardPng(stream.ToArray());
+        }
+        public static void SetDataObject(object data, bool copy = false)
+        {
+            if (data is string s) SetText(s);
+            else if (data is Image image) SetImage(image);
+        }
     }
 
     public class Timer : Component

@@ -43,6 +43,8 @@
                       $(UpstreamSrcPath)LiveSplit.Core/Server/Connection.cs;
                       $(UpstreamSrcPath)LiveSplit.Core/UI/Components/ComponentManager.cs;
                       $(UpstreamSrcPath)LiveSplit.Core/UI/SettingsHelper.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/UI/InputBox.cs;
+                      $(UpstreamSrcPath)LiveSplit.Core/UI/LoginBox.cs;
                       $(UpstreamSrcPath)LiveSplit.Core/Model/RunSavers/XMLRunSaver.cs;
                       $(UpstreamSrcPath)LiveSplit.Core/Updates/GitInfo.Designer.cs;
                       $(UpstreamSrcPath)LiveSplit.Core/Updates/ScrollableMessageBox.cs;

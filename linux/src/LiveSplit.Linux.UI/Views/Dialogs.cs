@@ -116,6 +116,130 @@ public sealed class EditHistoryWindow : Window
     }
 }
 
+/// <summary>Upstream InputBox (one or two prompts). Closes with the values, or null on Cancel.</summary>
+public sealed class InputBoxWindow : Window
+{
+    public InputBoxWindow(string title, string[] prompts, string[] values)
+    {
+        Title = string.IsNullOrEmpty(title) ? "LiveSplit" : L10n.T(title);
+        Width = 400;
+        SizeToContent = SizeToContent.Height;
+        CanResize = false;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+        var boxes = new TextBox[prompts.Length];
+        var stack = new StackPanel { Margin = new Thickness(16), Spacing = 6 };
+        for (int i = 0; i < prompts.Length; i++)
+        {
+            stack.Children.Add(new TextBlock { Text = L10n.T(prompts[i] ?? string.Empty), TextWrapping = TextWrapping.Wrap });
+            boxes[i] = new TextBox { Text = i < values.Length ? values[i] : string.Empty };
+            stack.Children.Add(boxes[i]);
+        }
+
+        var ok = new Button { Content = L10n.T("OK"), MinWidth = 76, IsDefault = true };
+        var cancel = new Button { Content = L10n.T("Cancel"), MinWidth = 76, IsCancel = true };
+        ok.Click += (_, _) => Close(boxes.Select(b => b.Text ?? string.Empty).ToArray());
+        cancel.Click += (_, _) => Close(null);
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8, Margin = new Thickness(0, 10, 0, 0) };
+        buttons.Children.Add(ok);
+        buttons.Children.Add(cancel);
+        stack.Children.Add(buttons);
+        Content = stack;
+        Opened += (_, _) => boxes.FirstOrDefault()?.Focus();
+    }
+}
+
+/// <summary>
+/// Upstream TwitchGameResolveDialog: search, pick a result or "No Game". Closes with the picked index
+/// (-1 for "No Game"), or null on Cancel.
+/// </summary>
+public sealed class SearchChoiceWindow : Window
+{
+    public SearchChoiceWindow(string title, string query, Func<string, System.Collections.Generic.IList<string>> search, bool allowNone)
+    {
+        Title = L10n.T(title);
+        Width = 440;
+        Height = 380;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+        var box = new TextBox { Text = query ?? string.Empty };
+        var list = new ListBox();
+        var searchButton = new Button { Content = L10n.T("Search"), MinWidth = 76 };
+        void Run()
+        {
+            list.ItemsSource = search(box.Text) ?? [];
+            if (list.ItemCount > 0) list.SelectedIndex = 0;
+        }
+        searchButton.Click += (_, _) => Run();
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key == Avalonia.Input.Key.Enter) { Run(); e.Handled = true; }
+        };
+
+        var ok = new Button { Content = L10n.T("OK"), MinWidth = 76 };
+        ok.Click += (_, _) => { if (list.SelectedIndex >= 0) Close((int?)list.SelectedIndex); };
+        list.DoubleTapped += (_, _) => { if (list.SelectedIndex >= 0) Close((int?)list.SelectedIndex); };
+        var none = new Button { Content = L10n.T("No Game"), MinWidth = 76, IsVisible = allowNone };
+        none.Click += (_, _) => Close((int?)-1);
+        var cancel = new Button { Content = L10n.T("Cancel"), MinWidth = 76, IsCancel = true };
+        cancel.Click += (_, _) => Close(null);
+
+        var top = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+        DockPanel.SetDock(searchButton, Dock.Right);
+        searchButton.Margin = new Thickness(8, 0, 0, 0);
+        top.Children.Add(searchButton);
+        top.Children.Add(box);
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8, Margin = new Thickness(0, 10, 0, 0) };
+        buttons.Children.Add(none);
+        buttons.Children.Add(ok);
+        buttons.Children.Add(cancel);
+        var root = new DockPanel { Margin = new Thickness(16) };
+        DockPanel.SetDock(top, Dock.Top);
+        DockPanel.SetDock(buttons, Dock.Bottom);
+        root.Children.Add(top);
+        root.Children.Add(buttons);
+        root.Children.Add(list);
+        Content = root;
+        Opened += (_, _) => Run();
+    }
+}
+
+/// <summary>Upstream LoginBox: user name, password, "Remember". Closes with the result, or null on Cancel.</summary>
+public sealed class LoginBoxWindow : Window
+{
+    public sealed record Result(string User, string Password, bool Remember);
+
+    public LoginBoxWindow(string title, string userPrompt, string passwordPrompt, string user, string password, bool remember)
+    {
+        Title = string.IsNullOrEmpty(title) ? "LiveSplit" : L10n.T(title);
+        Width = 420;
+        SizeToContent = SizeToContent.Height;
+        CanResize = false;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+        var userBox = new TextBox { Text = user ?? string.Empty };
+        var passwordBox = new TextBox { Text = password ?? string.Empty, PasswordChar = '•' };
+        var rememberBox = new CheckBox { Content = L10n.T("Remember"), IsChecked = remember };
+        var ok = new Button { Content = L10n.T("OK"), MinWidth = 76, IsDefault = true };
+        var cancel = new Button { Content = L10n.T("Cancel"), MinWidth = 76, IsCancel = true };
+        ok.Click += (_, _) => Close(new Result(userBox.Text ?? string.Empty, passwordBox.Text ?? string.Empty, rememberBox.IsChecked == true));
+        cancel.Click += (_, _) => Close(null);
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8, Margin = new Thickness(0, 10, 0, 0) };
+        buttons.Children.Add(ok);
+        buttons.Children.Add(cancel);
+        var stack = new StackPanel { Margin = new Thickness(16), Spacing = 6 };
+        stack.Children.Add(new TextBlock { Text = L10n.T(userPrompt ?? string.Empty), TextWrapping = TextWrapping.Wrap });
+        stack.Children.Add(userBox);
+        stack.Children.Add(new TextBlock { Text = L10n.T(passwordPrompt ?? string.Empty), TextWrapping = TextWrapping.Wrap });
+        stack.Children.Add(passwordBox);
+        stack.Children.Add(rememberBox);
+        stack.Children.Add(buttons);
+        Content = stack;
+        Opened += (_, _) => userBox.Focus();
+    }
+}
+
 public sealed class TextInputWindow : Window
 {
     public TextInputWindow(string title, string prompt, string initialText)
