@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Video component (upstream components/LiveSplit.Video): the upstream settings and factory, and a Linux
+    VideoComponent that plays through libvlc (VLC 3, from the system) and draws the frames into the layout,
+    where upstream hosts the VLC ActiveX plugin.
+  -->
+  <PropertyGroup>
+    <AssemblyName>LiveSplit.Video</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.Video/src/LiveSplit.Video/VideoFactory.cs" />
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.Video/src/LiveSplit.Video/VideoSettings.cs" />
+    <Compile Include="$(UpstreamComponentsPath)LiveSplit.Video/src/LiveSplit.Video/VideoSettings.Designer.cs" />
+    <Compile Include="Platform/**/*.cs" />
+  </ItemGroup>
+
+</Project>

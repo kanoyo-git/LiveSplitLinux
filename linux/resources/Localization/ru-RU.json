@@ -505,6 +505,10 @@
     "{0} · {1} entrants · you: {2}": "{0} · участников: {1} · вы: {2}",
     "Do you want to FORFEIT before closing the window?": "Сдаться перед закрытием окна?",
     "{0} Races": "Гонки {0}",
-    "New Race...": "Новая гонка..."
+    "New Race...": "Новая гонка...",
+    "Video Path:": "Видео:",
+    "Run Starts At:": "Забег начинается на:",
+    "VLC media player 3.0.x (libvlc) needs to be installed for the Video component to work.": "Для компонента Video нужен установленный VLC 3.0.x (libvlc).",
+    "Video Component Could Not Be Loaded": "Не удалось загрузить компонент Video"
   }
 }

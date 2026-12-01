@@ -33,6 +33,7 @@
     <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.TotalPlaytime/LiveSplit.TotalPlaytime.Linux.csproj" />
     <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.WorldRecord/LiveSplit.WorldRecord.Linux.csproj" />
     <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.Racetime/LiveSplit.Racetime.Linux.csproj" />
+    <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.Video/LiveSplit.Video.Linux.csproj" />
     <!-- Every built component: AllBuiltOfficialComponents_LoadAndInstantiateCleanly loads them all from this configuration's Components folder. -->
     <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.BlankSpace/LiveSplit.BlankSpace.Linux.csproj" />
     <ProjectReference Include="../../src/LiveSplit.Components.Linux/LiveSplit.ComparisonTime/LiveSplit.ComparisonTime.Linux.csproj" />

@@ -197,6 +197,8 @@ public static class WinFormsControlHost
             AcceptsReturn = tb.Multiline,
             TextWrapping = tb.Multiline ? TextWrapping.Wrap : TextWrapping.NoWrap,
             MinWidth = Math.Clamp(tb.Width, 120, 360),
+            // A long value (a video path) scrolls inside the box instead of widening the settings grid.
+            MaxWidth = tb.Multiline ? double.PositiveInfinity : 360,
             MinHeight = tb.Multiline ? 72 : 28,
             Margin = new Thickness(2, 3)
         };

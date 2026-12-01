@@ -101,8 +101,8 @@ namespace System.Windows.Forms
             if (Control == null || DataSource == null || string.IsNullOrEmpty(DataMember)) return;
             try
             {
-                PropertyInfo srcProp = DataSource.GetType().GetProperty(DataMember, BindingFlags.Public | BindingFlags.Instance);
-                PropertyInfo dstProp = Control.GetType().GetProperty(PropertyName, BindingFlags.Public | BindingFlags.Instance);
+                PropertyInfo srcProp = FindProperty(DataSource.GetType(), DataMember);
+                PropertyInfo dstProp = FindProperty(Control.GetType(), PropertyName);
                 if (srcProp != null && dstProp != null && dstProp.CanWrite)
                 {
                     object val = srcProp.GetValue(DataSource);
@@ -118,8 +118,8 @@ namespace System.Windows.Forms
             if (Control == null || DataSource == null || string.IsNullOrEmpty(DataMember)) return;
             try
             {
-                PropertyInfo srcProp = DataSource.GetType().GetProperty(DataMember, BindingFlags.Public | BindingFlags.Instance);
-                PropertyInfo dstProp = Control.GetType().GetProperty(PropertyName, BindingFlags.Public | BindingFlags.Instance);
+                PropertyInfo srcProp = FindProperty(DataSource.GetType(), DataMember);
+                PropertyInfo dstProp = FindProperty(Control.GetType(), PropertyName);
                 if (srcProp != null && srcProp.CanWrite && dstProp != null)
                 {
                     object val = dstProp.GetValue(Control);
@@ -128,6 +128,18 @@ namespace System.Windows.Forms
                 }
             }
             catch { }
+        }
+
+        // A property hidden with "new" (VideoSettings.Height hides Control.Height) makes GetProperty throw
+        // AmbiguousMatchException; like WinForms, the binding uses the most derived one.
+        internal static PropertyInfo FindProperty(Type type, string name)
+        {
+            for (Type t = type; t != null; t = t.BaseType)
+            {
+                PropertyInfo p = t.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+                if (p != null) return p;
+            }
+            return null;
         }
 
         private static object ConvertValue(object val, Type targetType)
@@ -216,7 +228,9 @@ namespace System.Windows.Forms
         public string Name { get; set; } = string.Empty;
         public object Tag { get; set; }
         public Control Parent { get; internal set; }
-        public ControlCollection Controls { get; }
+        // TableLayoutPanel replaces it with its own collection (the same object behind both properties), so
+        // whatever walks Control.Controls (bindings, Load, localization) also reaches the cells.
+        public ControlCollection Controls { get; protected set; }
         public ControlBindingsCollection DataBindings { get; }
         public IntPtr Handle { get; protected set; } = (IntPtr)1;
         public bool IsHandleCreated => true;
@@ -1099,7 +1113,12 @@ namespace System.Windows.Forms
         public TableLayoutPanelGrowStyle GrowStyle { get; set; }
         public TableLayoutPanelCellBorderStyle CellBorderStyle { get; set; }
 
-        public TableLayoutPanel() { Controls = new TableLayoutControlCollection(this); }
+        public TableLayoutPanel()
+        {
+            var cells = new TableLayoutControlCollection(this);
+            base.Controls = cells;
+            Controls = cells;
+        }
 
         public void SetCellPosition(Control control, TableLayoutPanelCellPosition pos) => _positions[control] = pos;
         public TableLayoutPanelCellPosition GetCellPosition(Control control) => _positions.TryGetValue(control, out var p) ? p : new TableLayoutPanelCellPosition(-1, -1);
