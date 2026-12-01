@@ -35,7 +35,7 @@ namespace LiveSplit.Racetime.View
 
         private readonly RacetimeChannel _channel;
         private readonly ObservableCollection<Control> _chat = [];
-        private readonly ListBox _chatList;
+        private readonly ScrollViewer _chatScroll;
         private readonly StackPanel _entrants = new() { Spacing = 2 };
         private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold };
         private readonly TextBlock _info = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Gray };
@@ -53,7 +53,8 @@ namespace LiveSplit.Racetime.View
             MinHeight = 360;
             Title = T("Connecting to ") + channelId[(channelId.IndexOf('/') + 1)..];
 
-            _chatList = new ListBox { ItemsSource = _chat };
+            // A plain scrolling feed (a ListBox would make the lines selectable).
+            _chatScroll = new ScrollViewer { Content = new ItemsControl { ItemsSource = _chat }, Background = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), Padding = new Thickness(8) };
             var send = new Button { Content = T("Send"), MinWidth = 70, IsDefault = true };
             send.Click += (_, _) => SendInput();
 
@@ -79,7 +80,7 @@ namespace LiveSplit.Racetime.View
             var chatColumn = new DockPanel();
             DockPanel.SetDock(inputRow, Dock.Bottom);
             chatColumn.Children.Add(inputRow);
-            chatColumn.Children.Add(_chatList);
+            chatColumn.Children.Add(_chatScroll);
 
             var side = new StackPanel { Spacing = 6, Margin = new Thickness(10, 0, 0, 0), Width = 220 };
             side.Children.Add(new TextBlock { Text = T("Entrants"), FontWeight = FontWeight.SemiBold });
@@ -168,7 +169,7 @@ namespace LiveSplit.Racetime.View
 
         private void AddLine(string user, string text, IBrush brush, DateTime? posted = null)
         {
-            var line = new TextBlock { TextWrapping = TextWrapping.Wrap };
+            var line = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2) };
             // ChatMessage.Posted is already local time.
             string time = (posted ?? DateTime.Now).ToString("HH:mm");
             line.Inlines!.Add(new Avalonia.Controls.Documents.Run(time + "  ") { Foreground = Brushes.Gray });
@@ -179,7 +180,7 @@ namespace LiveSplit.Racetime.View
             line.Inlines.Add(run);
             _chat.Add(line);
             while (_chat.Count > 500) _chat.RemoveAt(0);
-            _chatList.ScrollIntoView(line);
+            Dispatcher.UIThread.Post(_chatScroll.ScrollToEnd, DispatcherPriority.Background);
         }
 
         private void RefreshRace()
